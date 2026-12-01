@@ -15,7 +15,7 @@ Standalone Han AI website: https://chat-han.github.io
 4. Deploy the new function from this repository:
    `supabase functions deploy han-ai`
 5. Ensure the existing function secrets are present: `OPENROUTER_API_KEY`, `HAN_GUEST_IP_PEPPER`. Supabase project URL, anon key, and service role key are supplied by the Supabase runtime.
-6. Ensure the existing Han migrations have been applied, including the plans/support and guest-credit/usage migrations.
+6. Apply the SQL migrations included in `supabase/migrations/` to the existing Supabase project, in timestamp order. These include profile setup (which promotes `humzanagaria@gmail.com` to `owner`), Han model usage IDs, plans/support/admin features, and guest credits/usage analytics.
 
 ## Account behavior
 - Existing Rangers users can sign in with the same email and password.
