@@ -23,7 +23,7 @@ a{color:#ddd}.shell{width:min(430px,100%)}.brand{text-align:center;margin-bottom
     <form id="authForm">
       <div class="field" id="nameField" hidden><label for="displayName">Name</label><input id="displayName" autocomplete="name" maxlength="80" placeholder="Your name"></div>
       <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
-      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Your password"></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></div>
       <button class="primary" id="submitButton" type="submit">Sign in</button>
     </form>
     <button class="google" id="googleButton" type="button">Continue with Google</button>
@@ -42,14 +42,19 @@ const $=id=>document.getElementById(id);
 let mode="signin";
 function status(message,error=false){$("status").textContent=message;$("status").classList.toggle("error",error)}
 function setMode(next){mode=next;$("signinTab").classList.toggle("active",mode==="signin");$("signupTab").classList.toggle("active",mode==="signup");$("nameField").hidden=mode!=="signup";$("displayName").required=mode==="signup";$("submitButton").textContent=mode==="signin"?"Sign in":"Create account";$("password").autocomplete=mode==="signin"?"current-password":"new-password";status("")}
-async function ensureProfile(user){const result=await db.from("profiles").select("id").eq("id",user.id).maybeSingle();if(!result.data)await db.rpc("ensure_my_profile")}
-async function goIfSignedIn(){const {data}=await db.auth.getSession();if(data?.session?.user){await ensureProfile(data.session.user);window.location.replace("./index.html")}}
+async function ensureProfile(user){
+ const {data,error}=await db.rpc("ensure_my_profile");
+ if(error)throw new Error("Your sign-in worked, but Han could not finish setting up your profile. "+error.message);
+ if(!data)throw new Error("Your profile setup is incomplete. Please try again or contact the site owner.");
+ return data;
+}
+async function goIfSignedIn(){const {data}=await db.auth.getSession();if(data?.session?.user){try{await ensureProfile(data.session.user);window.location.replace("./index.html")}catch(error){status(error.message,true)}}}
 $("signinTab").addEventListener("click",()=>setMode("signin"));
 $("signupTab").addEventListener("click",()=>setMode("signup"));
 $("authForm").addEventListener("submit",async e=>{e.preventDefault();const button=$("submitButton");button.disabled=true;status(mode==="signin"?"Signing in…":"Creating your account…");try{
- const email=$("email").value.trim(),password=$("password").value;
+ const email=$("email").value.trim().toLowerCase(),password=$("password").value;
  if(mode==="signin"){const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await ensureProfile(data.user);window.location.replace("./index.html");}
- else{const name=$("displayName").value.trim();const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:window.location.origin+"/login.html"}});if(error)throw error;if(data.session){await ensureProfile(data.user);window.location.replace("./index.html")}else status("Check your email to confirm your account, then return here to sign in.");}
+ else{const name=$("displayName").value.trim();if(password.length<8)throw new Error("Password must be at least 8 characters.");const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:window.location.origin+"/login.html"}});if(error)throw error;if(data.session){await ensureProfile(data.user);window.location.replace("./index.html")}else status("Account created. Check your email to confirm your address, then return here to sign in.");}
  }catch(error){status(error.message||"Could not sign in. Please try again.",true)}finally{button.disabled=false}});
 $("googleButton").addEventListener("click",async()=>{const button=$("googleButton");button.disabled=true;status("Connecting to Google…");try{const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/login.html"}});if(error)throw error}catch(error){status(error.message||"Google sign-in is unavailable. Check that the Google provider is enabled in Supabase.",true);button.disabled=false}});
 goIfSignedIn();
