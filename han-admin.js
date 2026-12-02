@@ -2,7 +2,7 @@ import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2
 const URL="https://hnhbavlgqbkxbvqdrlgh.supabase.co",KEY="sb_publishable_Lb2iv7AJ1bABxADToJ9g4Q_S6CczSYN";
 const db=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let user=null,role="",accounts=[],tab="accounts",messages=[],usageSummary=null,usageDays=[];
+let user=null,role="",accounts=[],tab="accounts",messages=[],usageSummary=null,usageDays=[],storeApps=[];
 function note(s,error=false){$("notice").textContent=s;$("notice").className="notice"+(error?" danger":"")}
 const withTimeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" timed out. Please refresh and try again.")),ms))]);
 async function boot(){
@@ -19,9 +19,9 @@ async function boot(){
  }
 }
 async function load(){
- const [a,apps,msg,us,ud]=await Promise.all([db.rpc("han_admin_accounts"),db.from("han_plan_applications").select("*").order("submitted_at",{ascending:false}).limit(100),db.from("han_support_messages").select("*").order("created_at",{ascending:true}).limit(1000),db.rpc("han_admin_usage_summary"),db.rpc("han_admin_usage_daily",{p_days:30})]);
+ const [a,apps,msg,us,ud,store]=await Promise.all([db.rpc("han_admin_accounts"),db.from("han_plan_applications").select("*").order("submitted_at",{ascending:false}).limit(100),db.from("han_support_messages").select("*").order("created_at",{ascending:true}).limit(1000),db.rpc("han_admin_usage_summary"),db.rpc("han_admin_usage_daily",{p_days:30}),db.from("han_store_apps").select("*").order("created_at",{ascending:false}).limit(200)]);
  if(a.error){note("Could not load accounts. Run the Han plans and support SQL migration. "+a.error.message,true);return}
- accounts=a.data||[];messages=msg.data||[];usageSummary=us.data?.[0]||null;usageDays=ud.data||[];if(us.error||ud.error)note("Usage charts need the Han guest credits and analytics SQL migration.",true);
+ accounts=a.data||[];messages=msg.data||[];storeApps=store.data||[];usageSummary=us.data?.[0]||null;usageDays=ud.data||[];if(us.error||ud.error)note("Usage charts need the Han guest credits and analytics SQL migration.",true);
  $("stats").innerHTML='<article class="stat"><small>ACCOUNTS</small><strong>'+accounts.length+'</strong></article><article class="stat"><small>PRO</small><strong>'+accounts.filter(x=>x.han_plan==="pro").length+'</strong></article><article class="stat"><small>MAX</small><strong>'+accounts.filter(x=>x.han_plan==="max").length+'</strong></article><article class="stat"><small>PENDING APPLICATIONS</small><strong>'+((apps.data||[]).filter(x=>x.status==="pending").length)+'</strong></article>';
  window.hanApps=apps.data||[];render();
 }
@@ -38,7 +38,16 @@ function render(){
  const draw=()=>{const q=$("search").value.toLowerCase();$("accountList").innerHTML=accounts.filter(a=>(a.email+" "+a.display_name).toLowerCase().includes(q)).map(a=>'<article class="account"><div><strong>'+esc(a.display_name||"Account")+'</strong><small>'+esc(a.email)+' · '+esc(a.role)+'</small><div class="pill">'+(a.han_plan_lifetime?"Beta · free for life":a.han_plan==="free"?"Standard free":"Assigned plan")+' · '+(a.plan_limit<0?"Unlimited":a.used_24h+" / "+a.plan_limit+" used in 24h")+'</div></div><select class="input" data-plan="'+a.id+'">'+["free","pro","max","unlimited"].map(x=>'<option value="'+x+'" '+(a.han_plan===x?"selected":"")+' '+(x==="unlimited"&&!["owner","co_owner"].includes(role)?"disabled":"")+'>'+x.toUpperCase()+'</option>').join("")+'</select><button class="btn" data-save="'+a.id+'">Save plan</button></article>').join("")||'<p class="muted">No matching accounts.</p>';};
  draw();$("search").addEventListener("input",draw);
  p.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",async()=>{const plan=p.querySelector('[data-plan="'+b.dataset.save+'"]').value;b.disabled=true;const r=await db.rpc("han_set_user_plan",{p_user_id:b.dataset.save,p_plan:plan});b.disabled=false;if(r.error)note(r.error.message,true);else{note("Plan updated.");await load();}}));
+ 
+ }else if(tab==="store"){
+ const pending=storeApps.filter(x=>x.status==="pending");
+ p.innerHTML='<h2>Han Store submissions</h2><p class="muted">Review community apps before publication. Source previews are sandboxed and network access is disabled.</p>'+
+ (pending.map(x=>'<article class="application"><strong>'+esc(x.title)+'</strong><small class="muted"> · v'+esc(x.version)+' · '+new Date(x.created_at).toLocaleString()+'</small><p>'+esc(x.description)+'</p><div class="toolbar"><button class="btn" data-preview-store="'+x.id+'">Review source</button><button class="btn" data-store-decision="approved" data-id="'+x.id+'">Approve</button><button class="btn danger" data-store-decision="rejected" data-id="'+x.id+'">Reject</button></div><textarea class="input" data-note="'+x.id+'" maxlength="500" placeholder="Optional review note" style="width:100%;min-height:55px"></textarea><pre class="message hidden" id="storeSource-'+x.id+'" style="max-height:260px;overflow:auto">'+esc(x.source_code)+'</pre></article>').join("")||'<p class="muted">No pending submissions.</p>')+
+ '<h3>Recently reviewed</h3>'+storeApps.filter(x=>x.status!=="pending").slice(0,30).map(x=>'<div class="application"><strong>'+esc(x.title)+'</strong><small class="muted"> · '+esc(x.status)+'</small>'+(x.review_note?'<p>'+esc(x.review_note)+'</p>':'')+'</div>').join("");
+ p.querySelectorAll("[data-preview-store]").forEach(b=>b.addEventListener("click",()=>$("storeSource-"+b.dataset.previewStore).classList.toggle("hidden")));
+ p.querySelectorAll("[data-store-decision]").forEach(b=>b.addEventListener("click",async()=>{const id=b.dataset.id,noteText=p.querySelector('[data-note="'+id+'"]').value.trim();b.disabled=true;const r=await db.from("han_store_apps").update({status:b.dataset.storeDecision,reviewed_by:user.id,reviewed_at:new Date().toISOString(),review_note:noteText}).eq("id",id);b.disabled=false;if(r.error)note(r.error.message,true);else{note("Store app "+b.dataset.storeDecision+".");await load()}}));
  }else if(tab==="usage"){
+
  renderUsagePanel(p);
  }else if(tab==="applications"){
  p.innerHTML='<h2>Plan applications</h2><p class="muted">Approving a beta application grants the selected plan free for life.</p>'+((window.hanApps||[]).map(a=>{const acct=accounts.find(x=>x.id===a.user_id);return '<article class="application"><strong>'+esc(acct?.display_name||acct?.email||"Account")+' · '+esc(a.requested_plan.toUpperCase())+'</strong><small class="muted"> '+esc(acct?.email||"")+' · '+new Date(a.submitted_at).toLocaleString()+' · '+esc(a.status)+'</small><p>'+esc(a.reason)+'</p>'+(a.status==="pending"?'<button class="btn" data-review="approve" data-id="'+a.id+'">Approve · free for life</button> <button class="btn danger" data-review="reject" data-id="'+a.id+'">Reject</button>':'<small class="muted">Reviewed '+(a.reviewed_at?new Date(a.reviewed_at).toLocaleString():"")+'</small>')+'</article>'}).join("")||'<p class="muted">No applications yet.</p>');
