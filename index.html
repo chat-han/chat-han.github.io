@@ -35,9 +35,9 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
 .toast{position:fixed;z-index:30;left:50%;bottom:91px;transform:translate(-50%,12px);padding:10px 14px;border-radius:10px;background:rgba(20,21,28,.9);border:1px solid #ffffff2b;backdrop-filter:blur(20px);font-size:12px;color:#f4f4f6;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:600px){.menubar{padding:0 11px}.menu-left{gap:10px}.menu-item.hide-mobile{display:none}.menu-right{gap:8px;font-size:11px}.desktop{padding:18px 12px;gap:13px}.desktop-icon{width:75px}.icon-art{width:46px;height:46px}.dock{gap:5px}.dock-button{width:45px;height:45px;border-radius:12px}.dock-button img{width:26px;height:26px}.dock-wrap{bottom:9px}.window{top:47%;height:min(500px,calc(100vh - 125px))}}
 
-.ai-window{position:fixed;z-index:14;left:50%;top:49%;transform:translate(-50%,-50%);width:min(1180px,calc(100vw - 42px));height:min(760px,calc(100vh - 125px));min-width:min(340px,calc(100vw - 20px));min-height:300px;border:1px solid rgba(255,255,255,.25);border-radius:15px;background:rgba(19,20,26,.94);backdrop-filter:blur(28px);box-shadow:0 28px 100px #000a;overflow:hidden;display:none;flex-direction:column}
+.ai-window{position:fixed;z-index:14;left:50%;top:49%;transform:translate(-50%,-50%);width:min(920px,calc(100vw - 80px));height:min(640px,calc(100vh - 190px));min-width:340px;min-height:300px;border:1px solid rgba(255,255,255,.25);border-radius:15px;background:rgba(19,20,26,.94);backdrop-filter:blur(28px);box-shadow:0 28px 100px #000a;overflow:hidden;display:none;flex-direction:column}
 .ai-window.open{display:flex;animation:aiAppear .18s ease-out}
-.ai-window.maximized{inset:43px 12px 91px;width:auto;height:auto;min-width:0;min-height:0;left:0;top:0;transform:none;border-radius:12px}
+.ai-window.maximized{width:min(1080px,calc(100vw - 42px));height:min(720px,calc(100vh - 145px));min-width:340px;min-height:300px;left:50%;top:49%;transform:translate(-50%,-50%);border-radius:15px}
 .ai-titlebar{height:42px;flex:none;display:flex;align-items:center;gap:13px;padding:0 13px;background:rgba(255,255,255,.055);border-bottom:1px solid #ffffff1c;cursor:grab;user-select:none}
 .ai-titlebar:active{cursor:grabbing}
 .ai-tabs{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
@@ -51,7 +51,17 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
 .dock-button.running:before{content:"";position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 5px #fff}
 .desktop-icon[data-app="ai"] .icon-art{position:relative}
 @keyframes aiAppear{from{opacity:0;transform:translate(-50%,-48%) scale(.985)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-@media(max-width:600px){.ai-window{left:7px;top:43px;transform:none;width:calc(100vw - 14px);height:calc(100vh - 139px);min-width:0;min-height:260px}.ai-window.maximized{inset:40px 5px 77px}.ai-titlebar{height:39px;padding:0 9px;gap:8px}}
+
+.ai-resize{position:absolute;z-index:5;touch-action:none}
+.ai-resize.n,.ai-resize.s{left:10px;right:10px;height:8px;cursor:ns-resize}
+.ai-resize.n{top:0}.ai-resize.s{bottom:0}
+.ai-resize.e,.ai-resize.w{top:10px;bottom:10px;width:8px;cursor:ew-resize}
+.ai-resize.e{right:0}.ai-resize.w{left:0}
+.ai-resize.ne,.ai-resize.nw,.ai-resize.se,.ai-resize.sw{width:14px;height:14px}
+.ai-resize.ne{top:0;right:0;cursor:nesw-resize}.ai-resize.nw{top:0;left:0;cursor:nwse-resize}
+.ai-resize.se{bottom:0;right:0;cursor:nwse-resize}.ai-resize.sw{bottom:0;left:0;cursor:nesw-resize}
+@media(max-width:600px){.ai-window{left:7px;top:43px;transform:none;width:calc(100vw - 14px);height:calc(100vh - 139px);min-width:0;min-height:260px}.ai-window.maximized{left:7px;top:43px;transform:none;width:calc(100vw - 14px);height:calc(100vh - 139px)}.ai-titlebar{height:39px;padding:0 9px;gap:8px}}
+
 </style>
 </head>
 <body>
@@ -81,6 +91,7 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
     <div class="ai-tabs"><div class="ai-tab" role="tab" aria-selected="true"><img src="./assets/han-emblem.svg" alt="">Han AI</div><button class="ai-tab-add" type="button" aria-label="More apps coming soon" title="More apps coming soon">+</button></div>
   </div>
   <div class="ai-window-body"><iframe id="hanAiFrame" title="Han AI" src="about:blank" allow="clipboard-read; clipboard-write"></iframe></div>
+  <div class="ai-resize n" data-resize="n"></div><div class="ai-resize s" data-resize="s"></div><div class="ai-resize e" data-resize="e"></div><div class="ai-resize w" data-resize="w"></div><div class="ai-resize ne" data-resize="ne"></div><div class="ai-resize nw" data-resize="nw"></div><div class="ai-resize se" data-resize="se"></div><div class="ai-resize sw" data-resize="sw"></div>
 </section>
 <div class="dock-wrap" aria-label="App dock"><nav class="dock">
   <button class="dock-button" data-app="ai" data-label="Han AI"><img src="./assets/han-emblem.svg" alt="Han AI"></button>
@@ -123,9 +134,37 @@ document.querySelectorAll('[data-open-ai]').forEach(el=>el.addEventListener('cli
 document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',()=>document.getElementById('welcomeWindow').classList.remove('open')));
 document.getElementById('aiClose').addEventListener('click',closeHanAI);
 document.getElementById('aiMinimize').addEventListener('click',()=>aiWindow.classList.remove('open'));
-document.getElementById('aiMaximize').addEventListener('click',()=>aiWindow.classList.toggle('maximized'));
+document.getElementById('aiMaximize').addEventListener('click',()=>{
+ aiWindow.classList.remove('maximized');
+ aiWindow.style.width='min(920px, calc(100vw - 80px))';
+ aiWindow.style.height='min(640px, calc(100vh - 190px))';
+ aiWindow.style.left='50%';aiWindow.style.top='49%';aiWindow.style.transform='translate(-50%,-50%)';
+});
 let dragState=null;
 const aiTitlebar=document.getElementById('aiTitlebar');
+document.querySelectorAll('[data-resize]').forEach(handle=>{
+ handle.addEventListener('pointerdown',event=>{
+  if(window.innerWidth<=600)return;
+  event.preventDefault();event.stopPropagation();
+  const rect=aiWindow.getBoundingClientRect();
+  dragState={mode:handle.dataset.resize,x:event.clientX,y:event.clientY,left:rect.left,top:rect.top,width:rect.width,height:rect.height,resize:true};
+  handle.setPointerCapture(event.pointerId);
+ });
+ handle.addEventListener('pointermove',event=>{
+  if(!dragState||!dragState.resize)return;
+  const dx=event.clientX-dragState.x,dy=event.clientY-dragState.y,mode=dragState.mode;
+  let left=dragState.left,top=dragState.top,width=dragState.width,height=dragState.height;
+  if(mode.includes('e'))width=Math.max(340,dragState.width+dx);
+  if(mode.includes('s'))height=Math.max(300,dragState.height+dy);
+  if(mode.includes('w')){width=Math.max(340,dragState.width-dx);left=dragState.left+dragState.width-width}
+  if(mode.includes('n')){height=Math.max(300,dragState.height-dy);top=dragState.top+dragState.height-height}
+  width=Math.min(width,window.innerWidth-left-8);height=Math.min(height,window.innerHeight-top-90);
+  left=Math.max(8,left);top=Math.max(40,top);
+  aiWindow.style.left=left+'px';aiWindow.style.top=top+'px';aiWindow.style.width=width+'px';aiWindow.style.height=height+'px';aiWindow.style.transform='none';
+ });
+ handle.addEventListener('pointerup',()=>{if(dragState?.resize)dragState=null});
+ handle.addEventListener('pointercancel',()=>{if(dragState?.resize)dragState=null});
+});
 aiTitlebar.addEventListener('pointerdown',event=>{
  if(event.target.closest('button'))return;
  if(aiWindow.classList.contains('maximized'))return;
@@ -134,7 +173,7 @@ aiTitlebar.addEventListener('pointerdown',event=>{
  aiTitlebar.setPointerCapture(event.pointerId);
 });
 aiTitlebar.addEventListener('pointermove',event=>{
- if(!dragState)return;
+ if(!dragState||dragState.resize)return;
  const left=Math.max(8,Math.min(window.innerWidth-aiWindow.offsetWidth-8,dragState.left+event.clientX-dragState.x));
  const top=Math.max(40,Math.min(window.innerHeight-aiWindow.offsetHeight-90,dragState.top+event.clientY-dragState.y));
  aiWindow.style.left=left+'px';aiWindow.style.top=top+'px';aiWindow.style.transform='none';
