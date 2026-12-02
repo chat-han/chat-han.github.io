@@ -48,7 +48,7 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
 .ai-window-body{flex:1;min-height:0;min-width:0;overflow:hidden;background:#0d0d0d}
 .ai-window-body iframe{min-height:0}
 .app-window{position:fixed;z-index:16;left:50%;top:49%;transform:translate(-50%,-50%);width:min(1040px,calc(100vw - 54px));height:min(760px,calc(100dvh - 130px));min-width:320px;min-height:250px;border:1px solid #ffffff40;border-radius:15px;background:#101014;box-shadow:0 28px 100px #000a;overflow:hidden;display:none;flex-direction:column}
-.app-window.open{display:flex}
+.app-window.open{display:flex}.app-window.fullscreen{inset:0!important;left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-width:0!important;min-height:0!important;border:0;border-radius:0}
 .app-window .ai-window-body{flex:1;min-height:0}
 .app-window iframe{width:100%;height:100%;min-height:0;border:0;display:block}
 @media(max-width:600px){.app-window{left:6px;top:42px;transform:none;width:calc(100vw - 12px);height:calc(100dvh - 84px);min-width:0;min-height:220px;border-radius:12px}}
@@ -92,11 +92,11 @@ body.ai-fullscreen .dock-reveal-strip{display:block;position:fixed;z-index:17;le
 .welcome-window-fullscreen{inset:0!important;left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;border-radius:0!important}
 
 
-.settings-window{position:fixed;z-index:17;left:50%;top:49%;transform:translate(-50%,-50%);width:min(820px,calc(100vw - 60px));height:min(680px,calc(100vh - 100px));min-width:320px;min-height:300px;border:1px solid rgba(255,255,255,.25);border-radius:15px;background:rgba(19,20,26,.96);backdrop-filter:blur(28px);box-shadow:0 28px 100px #000a;overflow:hidden;display:none;flex-direction:column}
+.settings-window{position:fixed;z-index:17;left:50%;top:49%;transform:translate(-50%,-50%);width:min(820px,calc(100vw - 60px));height:min(700px,calc(100dvh - 120px));min-width:320px;min-height:250px;border:1px solid rgba(255,255,255,.25);border-radius:15px;background:rgba(19,20,26,.96);backdrop-filter:blur(28px);box-shadow:0 28px 100px #000a;overflow:hidden;display:none;flex-direction:column}
 .settings-window.open{display:flex;animation:aiAppear .18s ease-out}
 .settings-window.fullscreen{inset:0!important;left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;border:0;border-radius:0}
-.settings-window .ai-titlebar{cursor:default}
-@media(max-width:600px){.settings-window{left:7px;top:43px;transform:none;width:calc(100vw - 14px);height:calc(100vh - 86px);min-width:0;min-height:260px}.settings-window.fullscreen{left:0;top:0;width:100vw;height:100dvh}}
+.settings-window .ai-titlebar{cursor:default;flex:none}.settings-window .ai-window-body{flex:1;min-height:0;min-width:0;overflow:hidden}
+@media(max-width:600px){.settings-window{left:7px;top:43px;transform:none;width:calc(100vw - 14px);height:calc(100dvh - 86px);min-width:0;min-height:220px}.settings-window.fullscreen{left:0;top:0;width:100vw;height:100dvh}}
 </style>
 </head>
 <body>
@@ -175,8 +175,9 @@ function applyDesktopPreferences(prefs={}){const presets={default:'radial-gradie
 applyDesktopPreferences();
 function renderDock(pinned){document.querySelectorAll('.dock-button[data-app]').forEach(el=>{el.style.display=pinned.includes(el.dataset.app)?'grid':'none'})}
 function applyDesktopPositions(positions){document.querySelectorAll('.desktop-icon[data-app]').forEach(el=>{const p=positions[el.dataset.app];if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)){el.style.position='fixed';el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.margin=0}})}
-async function loadAccountDesktopPreferences(){for(let n=0;n<30&&!window.rangersSupabase;n++)await new Promise(r=>setTimeout(r,150));const client=window.rangersSupabase;if(!client)return;const {data:{session}}=await client.auth.getSession();if(!session)return;const {data}=await client.from('han_desktop_preferences').select('*').eq('user_id',session.user.id).maybeSingle();if(data){applyDesktopPreferences(data);localStorage.setItem('han_desktop_startup',JSON.stringify(data.startup_apps||[]));if(Array.isArray(data.startup_apps))data.startup_apps.forEach(app=>{if(app==='ai')openHanAI();else if(app==='welcome')welcomeWindow.classList.add('open');else notify(app+' will launch here when it is available.')})}}
+async function loadAccountDesktopPreferences(){for(let n=0;n<30&&!window.rangersSupabase;n++)await new Promise(r=>setTimeout(r,150));const client=window.rangersSupabase;if(!client)return;const {data:{session}}=await client.auth.getSession();if(!session)return;const {data}=await client.from('han_desktop_preferences').select('*').eq('user_id',session.user.id).maybeSingle();if(data){applyDesktopPreferences(data);localStorage.setItem('han_desktop_startup',JSON.stringify(data.startup_apps||[]));if(Array.isArray(data.startup_apps))data.startup_apps.forEach(app=>{if(app==='ai')openHanAI();else if(app==='welcome')welcomeWindow.classList.add('open');else if(app==='store'||app==='admin')openStandaloneApp(app);else notify(app+' will launch here when it is available.')})}}
 loadAccountDesktopPreferences();
+window.addEventListener('rangers-auth-state',loadAccountDesktopPreferences);
 window.addEventListener('message',event=>{if(event.origin===location.origin&&event.data?.type==='han-desktop-preferences')loadAccountDesktopPreferences()});
 document.querySelectorAll('.desktop-icon[data-app]').forEach(el=>{el.addEventListener('pointerdown',event=>{if(event.button!==0)return;const startX=event.clientX,startY=event.clientY,rect=el.getBoundingClientRect();let moved=false;const move=e=>{if(Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY)>5)moved=true;if(moved){el.style.position='fixed';el.style.left=Math.max(0,rect.left+e.clientX-startX)+'px';el.style.top=Math.max(40,rect.top+e.clientY-startY)+'px';el.style.margin=0}};const up=async()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);if(moved){el.dataset.dragged='1';const client=window.rangersSupabase;const {data:{session}}=await client.auth.getSession();if(session){const {data:row}=await client.from('han_desktop_preferences').select('desktop_positions').eq('user_id',session.user.id).maybeSingle();const positions=row?.desktop_positions||{};positions[el.dataset.app]={x:parseFloat(el.style.left),y:parseFloat(el.style.top)};await client.from('han_desktop_preferences').upsert({user_id:session.user.id,desktop_positions:positions},{onConflict:'user_id'})}}};window.addEventListener('pointermove',move);window.addEventListener('pointerup',up,{once:true})})});
 
