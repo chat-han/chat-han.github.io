@@ -39,6 +39,8 @@ for delete to authenticated using (
 grant select on public.han_store_apps to anon,authenticated;
 grant insert,update,delete on public.han_store_apps to authenticated;
 
+alter table public.han_desktop_preferences alter column pinned_apps set default array['ai','write','code','research','files','settings','account','store','admin']::text[];
+
 insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
 values ('han-user-assets','han-user-assets',true,15728640,array['image/png','image/jpeg','image/webp'])
 on conflict (id) do update set public=true,file_size_limit=15728640,allowed_mime_types=array['image/png','image/jpeg','image/webp'];
