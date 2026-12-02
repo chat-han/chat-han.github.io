@@ -16,8 +16,8 @@
 button,a{font:inherit;color:inherit}button{cursor:pointer}
 .wallpaper{position:fixed;inset:0;background:radial-gradient(ellipse at 18% 25%,rgba(84,95,145,.78),transparent 34%),radial-gradient(ellipse at 82% 20%,rgba(115,82,137,.72),transparent 34%),radial-gradient(ellipse at 52% 88%,rgba(40,105,124,.78),transparent 42%),linear-gradient(135deg,#111522,#22253b 52%,#101d2a);z-index:-2}
 .wallpaper:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.045) 48%,transparent 70%);backdrop-filter:saturate(115%)}
-.menubar{height:34px;position:fixed;z-index:20;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 17px;background:rgba(17,18,25,.42);backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,.1);font-size:12px;font-weight:600;text-shadow:0 1px 3px #0006}
-.menu-left,.menu-right{display:flex;align-items:center;gap:18px}.menu-brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13px}.menu-brand img{width:19px;height:19px;object-fit:contain}.menu-item{opacity:.9}.menu-right{gap:14px;color:#f0f0f4}.desktop{position:fixed;inset:34px 0 82px;padding:27px 27px;display:flex;flex-direction:column;align-items:flex-end;gap:22px;flex-wrap:wrap;align-content:flex-end}
+.menubar{display:none!important;height:34px;position:fixed;z-index:20;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 17px;background:rgba(17,18,25,.42);backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,.1);font-size:12px;font-weight:600;text-shadow:0 1px 3px #0006}
+.menu-left,.menu-right{display:flex;align-items:center;gap:18px}.menu-brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13px}.menu-brand img{width:19px;height:19px;object-fit:contain}.menu-item{opacity:.9}.menu-right{gap:14px;color:#f0f0f4}.desktop{position:fixed;inset:0 0 82px;padding:27px 27px;display:flex;flex-direction:column;align-items:flex-end;gap:22px;flex-wrap:wrap;align-content:flex-end}
 .desktop-icon{width:88px;min-height:88px;border:0;background:transparent;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:7px 4px;text-align:center;text-shadow:0 2px 5px #000a;cursor:pointer}
 .desktop-icon:hover,.desktop-icon:focus-visible{background:rgba(255,255,255,.15);outline:1px solid rgba(255,255,255,.2)}
 .icon-art{width:51px;height:51px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.32);box-shadow:0 7px 18px #0004;backdrop-filter:blur(15px);font:800 20px Manrope}
@@ -70,7 +70,7 @@ body.ai-fullscreen .desktop{display:none}
 body.ai-fullscreen .dock-wrap{opacity:0;visibility:hidden;transform:translate(-50%,18px);pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s}
 body.ai-fullscreen .dock-wrap:hover,body.ai-fullscreen .dock-reveal-strip:hover + .dock-wrap,body.ai-fullscreen .dock-wrap.force-show{opacity:1;visibility:visible;transform:translate(-50%,0);pointer-events:auto}
 .dock-reveal-strip{display:none}
-body.ai-fullscreen .dock-reveal-strip{display:block;position:fixed;z-index:17;left:0;right:0;bottom:0;height:22px}
+body.ai-fullscreen .dock-reveal-strip{display:block;position:fixed;z-index:17;left:0;right:0;bottom:0;height:76px}
 @media(max-width:600px){.ai-window.fullscreen{left:0!important;top:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0}.ai-window.fullscreen .ai-window-body{padding:0}}
 
 </style>
