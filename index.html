@@ -248,6 +248,7 @@ aiTitlebar.addEventListener('pointerup',()=>{dragState=null});
 aiTitlebar.addEventListener('pointercancel',()=>{dragState=null});
 function updateClock(){const now=new Date();document.getElementById('dateTime').textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(now)}
 updateClock();setInterval(updateClock,30000);
+if(localStorage.getItem('han_desktop_startup')==='ai')openHanAI();
 </script>
 </body>
 </html>
