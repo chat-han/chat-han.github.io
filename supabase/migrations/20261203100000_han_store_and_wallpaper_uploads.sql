@@ -13,6 +13,19 @@ create policy "Users manage their Han desktop preferences" on public.han_desktop
 for all to authenticated using (auth.uid()=user_id) with check (auth.uid()=user_id);
 grant select,insert,update,delete on public.han_desktop_preferences to authenticated;
 
+
+create table if not exists public.han_account_profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  display_name text,
+  avatar_path text,
+  updated_at timestamptz not null default now()
+);
+alter table public.han_account_profiles enable row level security;
+drop policy if exists "Users manage their Han account profile" on public.han_account_profiles;
+create policy "Users manage their Han account profile" on public.han_account_profiles
+for all to authenticated using (auth.uid()=user_id) with check (auth.uid()=user_id);
+grant select,insert,update,delete on public.han_account_profiles to authenticated;
+
 create table if not exists public.han_store_apps (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references auth.users(id) on delete cascade,
