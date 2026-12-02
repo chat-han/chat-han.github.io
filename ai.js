@@ -36,13 +36,15 @@ async function syncAiAccount(){
     $("hanUpgrade").hidden=false;$("hanSupport").hidden=false;
     const profile=await client.from("profiles").select("role,han_plan,han_plan_lifetime").eq("id",user.id).maybeSingle();
     $("hanAdminLink").hidden=!["owner","co_owner","admin"].includes(profile.data?.role);
+    const tester=await client.rpc("han_is_approved_tester");
+    $("hanTesterLink").hidden=!(tester.data===true);
     $("accountArea").querySelector(".signout")?.remove();
     const out=document.createElement("button");out.type="button";out.className="account-chip signout";out.textContent="Sign out";
     out.addEventListener("click",async()=>{await client.auth.signOut();});
     $("accountArea").append(out);
   }else{
     button.textContent="Log in";button.title="Sign in to Han or use your existing Rangers credentials";button.classList.add("primary");
-    $("hanUpgrade").hidden=false;$("hanUpgrade").textContent="Explore plans";$("hanSupport").hidden=true;$("hanAdminLink").hidden=true;
+    $("hanUpgrade").hidden=false;$("hanUpgrade").textContent="Explore plans";$("hanSupport").hidden=true;$("hanAdminLink").hidden=true;$("hanTesterLink").hidden=true;
     $("accountArea").querySelector(".signout")?.remove();
   }
   await refreshCredits();
@@ -66,9 +68,20 @@ $("hanUpgrade").addEventListener("click",async()=>{
   const client=window.rangersSupabase;const {data}=await client?.auth.getSession();
   if(!data?.session){showStatus("Sign in to apply for a Han plan.");return}
   $("hanPlanStatus").textContent="";
-  const pending=await client.from("han_plan_applications").select("id,requested_plan,status,submitted_at").eq("user_id",data.session.user.id).eq("status","pending").maybeSingle();
-  if(pending.data){$("hanPlanStatus").textContent="You already have a pending "+pending.data.requested_plan.toUpperCase()+" application."; $("hanPlanForm").hidden=true}
-  else $("hanPlanForm").hidden=false;
+  $("hanApplicationStatus").innerHTML="Loading your application status…";
+  const applications=await client.from("han_plan_applications").select("id,requested_plan,status,submitted_at,reviewed_at").eq("user_id",data.session.user.id).order("submitted_at",{ascending:false}).limit(1);
+  if(applications.error)throw applications.error;
+  const latest=applications.data?.[0];
+  if(latest?.status==="approved"){
+    $("hanApplicationStatus").innerHTML='<strong>Approved · '+esc(latest.requested_plan.toUpperCase())+' free for life</strong><br>Your beta application was accepted. Your Tester Hub access is checked automatically.';
+    $("hanPlanForm").hidden=true;
+  }else if(latest?.status==="pending"){
+    $("hanApplicationStatus").innerHTML='<strong>Application under review · '+esc(latest.requested_plan.toUpperCase())+'</strong><br>Your application was received. We will update this status when it has been reviewed.';
+    $("hanPlanForm").hidden=true;
+  }else{
+    $("hanApplicationStatus").innerHTML=latest?.status==="rejected"?'<strong>Application not accepted</strong><br>You can submit a new application with updated details.':'<strong>No application submitted yet</strong><br>Apply for Pro or Max. Approved beta testers receive their plan free for life.';
+    $("hanPlanForm").hidden=false;
+  }
   $("hanUpgradeModal").classList.add("open");
 });
 $("hanPlanForm").addEventListener("submit",async e=>{
@@ -78,7 +91,8 @@ $("hanPlanForm").addEventListener("submit",async e=>{
     if(!data?.session)throw new Error("Please sign in again.");
     const result=await client.rpc("han_submit_plan_application",{p_plan:$("hanPlanChoice").value,p_reason:$("hanPlanReason").value.trim()});
     if(result.error)throw result.error;
-    $("hanPlanStatus").textContent="Application submitted! If accepted during beta, your plan is free for life.";
+    $("hanPlanStatus").textContent="Application submitted. Approved beta testers receive Pro or Max free for life.";
+    $("hanApplicationStatus").innerHTML='<strong>Pending review</strong><br>Your application has been submitted. Check back here for the decision.';
     $("hanPlanForm").reset();$("hanPlanForm").hidden=true;
   }catch(err){$("hanPlanStatus").textContent=err.message||"Could not submit application."}
   finally{button.disabled=false}
@@ -110,7 +124,7 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")closeModelMe
 function switchModel(id){state.model=MODELS.some(m=>m.id===id)?id:"zero";const m=active();$("prompt").placeholder=m.placeholder;renderModelSelect();renderWelcome();renderMessages();if(state.activeChatId)persistCurrent()}
 function renderWelcome(){
   const m=active();
-  $("welcome").innerHTML='<div class="welcome-mark"><img src="./assets/han-emblem.svg" alt="" aria-hidden="true"></div><h1>Meet Han zero 1.7</h1><p>'+esc(m.description)+'</p><div class="suggestions" id="suggestions">'+m.suggestions.map(s=>'<button class="suggestion" type="button">'+esc(s)+'</button>').join("")+'</div><section class="han-upgrade-promo" aria-label="Han free beta upgrade"><div class="han-upgrade-promo-copy"><span class="han-upgrade-kicker">Han beta · Free upgrade applications</span><strong>Need more room to work with Han?</strong><p>Apply for Pro (50 messages/day) or Max (150 messages/day). Approved beta applications are free for life. No payment required.</p></div><button id="welcomeUpgrade" type="button">Explore upgrades →</button></section>';
+  $("welcome").innerHTML='<div class="welcome-mark"><img src="./assets/han-emblem.svg" alt="" aria-hidden="true"></div><h1>Meet Han zero 1.7</h1><p>'+esc(m.description)+'</p><div class="suggestions" id="suggestions">'+m.suggestions.map(s=>'<button class="suggestion" type="button">'+esc(s)+'</button>').join("")+'</div><section class="han-upgrade-promo" aria-label="Han free beta upgrade"><div class="han-upgrade-promo-copy"><span class="han-upgrade-kicker">BETA TESTER APPLICATIONS · LIMITED ACCESS</span><strong>Get Han Pro or Max free for life.</strong><p>Apply to become a beta tester. If accepted, your Pro (50 messages/day) or Max (150 messages/day) plan is yours for life — no payment, no subscription, and no expiration. You will also unlock the private Tester Hub.</p></div><button id="welcomeUpgrade" type="button">Apply free for life →</button></section>';
   $("welcome").hidden=state.messages.length>0;
   $("welcome").querySelectorAll(".suggestion").forEach(b=>b.addEventListener("click",()=>{$("prompt").value=b.textContent;$("prompt").focus()}));
   $("welcomeUpgrade").addEventListener("click",()=>$("hanUpgrade").click());
