@@ -44,7 +44,7 @@ async function syncAiAccount(){
     $("accountArea").append(out);
   }else{
     button.textContent="Log in";button.title="Sign in to Han or use your existing Rangers credentials";button.classList.add("primary");
-    $("hanUpgrade").hidden=false;$("hanUpgrade").textContent="Explore plans";$("hanSupport").hidden=true;$("hanAdminLink").hidden=true;
+    $("hanUpgrade").hidden=false;$("hanUpgrade").textContent="Explore plans";$("hanSupport").hidden=true;$("hanAdminLink").hidden=true;$("hanTesterLink").hidden=true;
     $("accountArea").querySelector(".signout")?.remove();
   }
   await refreshCredits();
