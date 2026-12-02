@@ -34,6 +34,24 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
 .dock{display:flex;align-items:flex-end;gap:8px}.dock-button{position:relative;width:51px;height:51px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08));box-shadow:0 4px 12px #0004;display:grid;place-items:center;transition:transform .15s,margin .15s;padding:0}.dock-button:hover{transform:translateY(-9px) scale(1.08);margin:0 3px}.dock-button img{width:29px;height:29px;object-fit:contain}.dock-letter{font:800 20px Manrope}.dock-separator{height:38px;width:1px;background:#ffffff38;margin:0 3px 3px}.dock-button:after{content:attr(data-label);position:absolute;bottom:60px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(20,20,25,.85);border:1px solid #ffffff22;border-radius:6px;padding:5px 8px;font-size:10px;opacity:0;pointer-events:none}.dock-button:hover:after{opacity:1}
 .toast{position:fixed;z-index:30;left:50%;bottom:91px;transform:translate(-50%,12px);padding:10px 14px;border-radius:10px;background:rgba(20,21,28,.9);border:1px solid #ffffff2b;backdrop-filter:blur(20px);font-size:12px;color:#f4f4f6;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:600px){.menubar{padding:0 11px}.menu-left{gap:10px}.menu-item.hide-mobile{display:none}.menu-right{gap:8px;font-size:11px}.desktop{padding:18px 12px;gap:13px}.desktop-icon{width:75px}.icon-art{width:46px;height:46px}.dock{gap:5px}.dock-button{width:45px;height:45px;border-radius:12px}.dock-button img{width:26px;height:26px}.dock-wrap{bottom:9px}.window{top:47%;height:min(500px,calc(100vh - 125px))}}
+
+.ai-window{position:fixed;z-index:14;left:50%;top:49%;transform:translate(-50%,-50%);width:min(1180px,calc(100vw - 42px));height:min(760px,calc(100vh - 125px));min-width:min(340px,calc(100vw - 20px));min-height:300px;border:1px solid rgba(255,255,255,.25);border-radius:15px;background:rgba(19,20,26,.94);backdrop-filter:blur(28px);box-shadow:0 28px 100px #000a;overflow:hidden;display:none;flex-direction:column}
+.ai-window.open{display:flex;animation:aiAppear .18s ease-out}
+.ai-window.maximized{inset:43px 12px 91px;width:auto;height:auto;min-width:0;min-height:0;left:0;top:0;transform:none;border-radius:12px}
+.ai-titlebar{height:42px;flex:none;display:flex;align-items:center;gap:13px;padding:0 13px;background:rgba(255,255,255,.055);border-bottom:1px solid #ffffff1c;cursor:grab;user-select:none}
+.ai-titlebar:active{cursor:grabbing}
+.ai-tabs{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.ai-tab{height:29px;display:flex;align-items:center;gap:8px;padding:0 11px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff12;color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
+.ai-tab img{width:15px;height:15px;object-fit:contain}
+.ai-tab-add{width:27px;height:27px;border:0;border-radius:7px;background:transparent;color:#aaa;font-size:18px}
+.ai-tab-add:hover{background:#ffffff18;color:#fff}
+.ai-window-body{flex:1;min-height:0;background:#0d0d0d}
+.ai-window-body iframe{display:block;width:100%;height:100%;border:0;background:#0d0d0d}
+.ai-window .traffic{flex:none}
+.dock-button.running:before{content:"";position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 5px #fff}
+.desktop-icon[data-app="ai"] .icon-art{position:relative}
+@keyframes aiAppear{from{opacity:0;transform:translate(-50%,-48%) scale(.985)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media(max-width:600px){.ai-window{left:7px;top:43px;transform:none;width:calc(100vw - 14px);height:calc(100vh - 139px);min-width:0;min-height:260px}.ai-window.maximized{inset:40px 5px 77px}.ai-titlebar{height:39px;padding:0 9px;gap:8px}}
 </style>
 </head>
 <body>
@@ -55,7 +73,14 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
 </main>
 <section class="window open" id="welcomeWindow" aria-label="Welcome window">
   <div class="titlebar"><div class="traffic"><button aria-label="Close window" data-close></button><button aria-label="Minimize window" data-close></button><button aria-label="Close window" data-close></button></div><span class="window-title">Welcome to Han Desktop</span></div>
-  <div class="window-content"><div><div class="welcome-mark"><img src="./assets/han-emblem.svg" alt="Han"></div><h1>Your workspace. Reimagined.</h1><p>Welcome to Han Desktop. Your apps, tools, and ideas now live together in one place. Open an app from the desktop or the dock to get started.</p><a class="primary" href="./ai.html">Open Han AI&nbsp; ↗</a></div></div>
+  <div class="window-content"><div><div class="welcome-mark"><img src="./assets/han-emblem.svg" alt="Han"></div><h1>Your workspace. Reimagined.</h1><p>Welcome to Han Desktop. Your apps, tools, and ideas now live together in one place. Open an app from the desktop or the dock to get started.</p><button class="primary" type="button" data-open-ai>Open Han AI&nbsp; ↗</button></div></div>
+</section>
+<section class="ai-window" id="aiWindow" aria-label="Han AI app window" aria-hidden="true">
+  <div class="ai-titlebar" id="aiTitlebar">
+    <div class="traffic"><button type="button" aria-label="Close Han AI" id="aiClose" style="background:#ff6058"></button><button type="button" aria-label="Minimize Han AI" id="aiMinimize" style="background:#ffbd2e"></button><button type="button" aria-label="Maximize Han AI" id="aiMaximize" style="background:#28c840"></button></div>
+    <div class="ai-tabs"><div class="ai-tab" role="tab" aria-selected="true"><img src="./assets/han-emblem.svg" alt="">Han AI</div><button class="ai-tab-add" type="button" aria-label="More apps coming soon" title="More apps coming soon">+</button></div>
+  </div>
+  <div class="ai-window-body"><iframe id="hanAiFrame" title="Han AI" src="about:blank" allow="clipboard-read; clipboard-write"></iframe></div>
 </section>
 <div class="dock-wrap" aria-label="App dock"><nav class="dock">
   <button class="dock-button" data-app="ai" data-label="Han AI"><img src="./assets/han-emblem.svg" alt="Han AI"></button>
@@ -71,14 +96,51 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
 <script>
 const toast=document.getElementById('toast');let toastTimer;
 function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2300)}
+const aiWindow=document.getElementById('aiWindow');
+const aiFrame=document.getElementById('hanAiFrame');
+const aiDockButton=document.querySelector('.dock-button[data-app="ai"]');
+function openHanAI(){
+ document.getElementById('welcomeWindow').classList.remove('open');
+ if(aiFrame.src==='about:blank') aiFrame.src='./ai.html';
+ aiWindow.classList.add('open');
+ aiWindow.setAttribute('aria-hidden','false');
+ aiDockButton?.classList.add('running');
+ aiWindow.style.zIndex='16';
+}
+function closeHanAI(){
+ aiWindow.classList.remove('open','maximized');
+ aiWindow.setAttribute('aria-hidden','true');
+ aiDockButton?.classList.remove('running');
+}
 function openApp(app){
- if(app==='ai'){window.location.href='./ai.html';return}
+ if(app==='ai'){openHanAI();return}
  if(app==='settings'){window.location.href='./settings.html';return}
  const names={write:'Han Write',code:'Han Code',research:'Han Research',files:'Han Files'};
  notify(names[app]+' is coming soon.');
 }
 document.querySelectorAll('[data-app]').forEach(el=>el.addEventListener('click',()=>openApp(el.dataset.app)));
+document.querySelectorAll('[data-open-ai]').forEach(el=>el.addEventListener('click',openHanAI));
 document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',()=>document.getElementById('welcomeWindow').classList.remove('open')));
+document.getElementById('aiClose').addEventListener('click',closeHanAI);
+document.getElementById('aiMinimize').addEventListener('click',()=>aiWindow.classList.remove('open'));
+document.getElementById('aiMaximize').addEventListener('click',()=>aiWindow.classList.toggle('maximized'));
+let dragState=null;
+const aiTitlebar=document.getElementById('aiTitlebar');
+aiTitlebar.addEventListener('pointerdown',event=>{
+ if(event.target.closest('button'))return;
+ if(aiWindow.classList.contains('maximized'))return;
+ const rect=aiWindow.getBoundingClientRect();
+ dragState={x:event.clientX,y:event.clientY,left:rect.left,top:rect.top};
+ aiTitlebar.setPointerCapture(event.pointerId);
+});
+aiTitlebar.addEventListener('pointermove',event=>{
+ if(!dragState)return;
+ const left=Math.max(8,Math.min(window.innerWidth-aiWindow.offsetWidth-8,dragState.left+event.clientX-dragState.x));
+ const top=Math.max(40,Math.min(window.innerHeight-aiWindow.offsetHeight-90,dragState.top+event.clientY-dragState.y));
+ aiWindow.style.left=left+'px';aiWindow.style.top=top+'px';aiWindow.style.transform='none';
+});
+aiTitlebar.addEventListener('pointerup',()=>{dragState=null});
+aiTitlebar.addEventListener('pointercancel',()=>{dragState=null});
 function updateClock(){const now=new Date();document.getElementById('dateTime').textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(now)}
 updateClock();setInterval(updateClock,30000);
 </script>
