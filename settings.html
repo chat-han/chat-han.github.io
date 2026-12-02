@@ -16,7 +16,7 @@ body.embedded{background:#0d0d0d}body.embedded header{display:none}body.embedded
 <script type="module" src="./supabase-integration.js?v=20261202-desktop"></script>
 <script>
 if(new URLSearchParams(location.search).has('embed'))document.body.classList.add('embedded');
-let client,userId,prefs={background_key:'default',background_path:null,startup_apps:['welcome'],pinned_apps:['ai','write','code','research','files','settings','account'],desktop_positions:{}};
+let client,userId,prefs={background_key:'default',background_path:null,startup_apps:['welcome'],pinned_apps:['ai','write','code','research','files','settings','account','store','admin'],desktop_positions:{}};
 const $=id=>document.getElementById(id);
 const checks=id=>[...$(id).querySelectorAll('input[type=checkbox]')];
 function checkSet(id,values){checks(id).forEach(el=>el.checked=values.includes(el.value))}
