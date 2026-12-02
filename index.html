@@ -3,90 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090909">
-<meta name="description" content="Your Han workspace. Open your apps and tools in one place.">
-<title>Han · Apps</title>
+<meta name="theme-color" content="#11131b">
+<meta name="description" content="Han Desktop — your personal workspace for Han apps.">
+<title>Han Desktop</title>
 <link rel="icon" type="image/svg+xml" href="./assets/han-emblem.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#090909;--panel:#141414;--panel2:#1b1b1b;--line:#303030;--text:#f5f5f5;--muted:#a1a1a1}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#252525 0,transparent 48%),var(--bg);color:var(--text);font:15px "DM Sans",sans-serif}
-a{color:inherit;text-decoration:none}button{font:inherit}
-.shell{width:min(1120px,calc(100% - 40px));margin:0 auto;padding:25px 0 48px}
-header{height:54px;display:flex;align-items:center;justify-content:space-between;gap:18px}
-.brand{display:flex;align-items:center;gap:11px}.brand img{width:36px;height:36px;object-fit:contain}.brand span{font:800 1.15rem Manrope;letter-spacing:-.04em}
-.header-actions{display:flex;align-items:center;gap:9px}.header-link{border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:#ddd;background:#151515;font-size:.78rem;font-weight:700}.header-link:hover{background:#242424;border-color:#555}
-.hero{padding:74px 0 35px}.eyebrow{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:#aaa;font-weight:800}.hero h1{font:800 clamp(2.2rem,6vw,3.6rem) Manrope;letter-spacing:-.065em;line-height:1.05;margin:12px 0 13px}.hero p{color:var(--muted);font-size:.98rem;line-height:1.65;max-width:590px;margin:0}
-.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:31px 0 15px}.section-head h2{font:800 1.05rem Manrope;margin:0}.section-head p{font-size:.75rem;color:#888;margin:5px 0 0}
-.app-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.app-card{position:relative;min-height:205px;display:flex;flex-direction:column;align-items:flex-start;padding:20px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#191919,#111);transition:transform .16s,border-color .16s,background .16s;overflow:hidden}
-.app-card.available{cursor:pointer}.app-card.available:hover{transform:translateY(-3px);border-color:#666;background:linear-gradient(145deg,#222,#141414)}
-.app-icon{width:46px;height:46px;display:grid;place-items:center;border:1px solid #454545;border-radius:13px;background:#242424;color:#fff;font:800 1.25rem Manrope;margin-bottom:18px}
-.app-icon img{width:27px;height:27px;object-fit:contain}
-.app-card h3{font:800 1rem Manrope;margin:0 0 6px}.app-card p{color:#a3a3a3;font-size:.78rem;line-height:1.55;margin:0;max-width:290px}
-.app-bottom{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;padding-top:18px}
-.status{font-size:.65rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#eee;border:1px solid #444;border-radius:20px;padding:5px 9px;background:#202020}
-.status.soon{color:#999;border-color:#353535;background:#171717}
-.open-label{color:#ddd;font-size:.76rem;font-weight:800}
-.app-card.coming{background:#111;border-style:dashed;opacity:.82}
-.app-card.coming .app-icon{background:#191919;color:#aaa;border-color:#333}
-.footer{border-top:1px solid #242424;margin-top:48px;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#777;font-size:.7rem}
-.footer a{color:#aaa}.footer a:hover{color:#fff}
-@media(max-width:760px){.app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding-top:58px}}
-@media(max-width:520px){.shell{width:min(100% - 28px,1120px);padding-top:14px}.hero{padding-top:48px}.app-grid{grid-template-columns:1fr}.app-card{min-height:180px}.header-actions{gap:6px}.header-link{padding:8px 10px;font-size:.72rem}.footer{align-items:flex-start;flex-direction:column}}
+:root{color-scheme:dark;--white:#f7f7fa;--muted:#b7bac7;--glass:rgba(24,26,35,.68);--stroke:rgba(255,255,255,.17)}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}body{font:14px "DM Sans",sans-serif;color:var(--white);background:#10131d}
+button,a{font:inherit;color:inherit}button{cursor:pointer}
+.wallpaper{position:fixed;inset:0;background:radial-gradient(ellipse at 18% 25%,rgba(84,95,145,.78),transparent 34%),radial-gradient(ellipse at 82% 20%,rgba(115,82,137,.72),transparent 34%),radial-gradient(ellipse at 52% 88%,rgba(40,105,124,.78),transparent 42%),linear-gradient(135deg,#111522,#22253b 52%,#101d2a);z-index:-2}
+.wallpaper:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.045) 48%,transparent 70%);backdrop-filter:saturate(115%)}
+.menubar{height:34px;position:fixed;z-index:20;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 17px;background:rgba(17,18,25,.42);backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,.1);font-size:12px;font-weight:600;text-shadow:0 1px 3px #0006}
+.menu-left,.menu-right{display:flex;align-items:center;gap:18px}.menu-brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13px}.menu-brand img{width:19px;height:19px;object-fit:contain}.menu-item{opacity:.9}.menu-right{gap:14px;color:#f0f0f4}.desktop{position:fixed;inset:34px 0 82px;padding:27px 27px;display:flex;flex-direction:column;align-items:flex-end;gap:22px;flex-wrap:wrap;align-content:flex-end}
+.desktop-icon{width:88px;min-height:88px;border:0;background:transparent;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:7px 4px;text-align:center;text-shadow:0 2px 5px #000a;cursor:pointer}
+.desktop-icon:hover,.desktop-icon:focus-visible{background:rgba(255,255,255,.15);outline:1px solid rgba(255,255,255,.2)}
+.icon-art{width:51px;height:51px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.32);box-shadow:0 7px 18px #0004;backdrop-filter:blur(15px);font:800 20px Manrope}
+.icon-art img{width:31px;height:31px;object-fit:contain}.desktop-icon span:last-child{font-size:11px;font-weight:600;line-height:1.2}
+.window{position:fixed;z-index:10;left:50%;top:49%;transform:translate(-50%,-50%);width:min(790px,calc(100vw - 34px));height:min(535px,calc(100vh - 145px));min-height:300px;border:1px solid rgba(255,255,255,.23);border-radius:15px;background:rgba(24,26,34,.76);backdrop-filter:blur(32px) saturate(145%);box-shadow:0 25px 90px #0008;overflow:hidden;display:none}
+.window.open{display:flex;flex-direction:column;animation:appear .2s ease-out}@keyframes appear{from{opacity:0;transform:translate(-50%,-48%) scale(.98)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.titlebar{height:43px;flex:none;display:flex;align-items:center;position:relative;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.045)}
+.traffic{display:flex;gap:7px}.traffic button{width:12px;height:12px;border:0;border-radius:50%;padding:0;background:#ff6058}.traffic button:nth-child(2){background:#ffbd2e}.traffic button:nth-child(3){background:#28c840}
+.window-title{position:absolute;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;color:#e7e7ed}.window-content{flex:1;display:grid;place-items:center;padding:28px;text-align:center}
+.welcome-mark{width:66px;height:66px;border:1px solid #ffffff35;border-radius:20px;background:#ffffff13;display:grid;place-items:center;margin:0 auto 17px}.welcome-mark img{width:40px;height:40px;object-fit:contain}
+.window-content h1{font:800 clamp(24px,4vw,34px) Manrope;letter-spacing:-.05em;margin:0 0 9px}.window-content p{max-width:430px;color:#c0c2cc;line-height:1.65;margin:0 auto 21px;font-size:13px}
+.primary{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border-radius:10px;background:#f4f4f6;color:#17171b;text-decoration:none;font-size:12px;font-weight:800;box-shadow:0 5px 16px #0003}.primary:hover{background:#fff;transform:translateY(-1px)}
+.dock-wrap{position:fixed;z-index:18;left:50%;bottom:13px;transform:translateX(-50%);max-width:calc(100vw - 20px);padding:7px 9px;border:1px solid rgba(255,255,255,.24);border-radius:19px;background:rgba(30,31,39,.48);backdrop-filter:blur(30px) saturate(160%);box-shadow:0 10px 35px #0006}
+.dock{display:flex;align-items:flex-end;gap:8px}.dock-button{position:relative;width:51px;height:51px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08));box-shadow:0 4px 12px #0004;display:grid;place-items:center;transition:transform .15s,margin .15s;padding:0}.dock-button:hover{transform:translateY(-9px) scale(1.08);margin:0 3px}.dock-button img{width:29px;height:29px;object-fit:contain}.dock-letter{font:800 20px Manrope}.dock-separator{height:38px;width:1px;background:#ffffff38;margin:0 3px 3px}.dock-button:after{content:attr(data-label);position:absolute;bottom:60px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(20,20,25,.85);border:1px solid #ffffff22;border-radius:6px;padding:5px 8px;font-size:10px;opacity:0;pointer-events:none}.dock-button:hover:after{opacity:1}
+.toast{position:fixed;z-index:30;left:50%;bottom:91px;transform:translate(-50%,12px);padding:10px 14px;border-radius:10px;background:rgba(20,21,28,.9);border:1px solid #ffffff2b;backdrop-filter:blur(20px);font-size:12px;color:#f4f4f6;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.menubar{padding:0 11px}.menu-left{gap:10px}.menu-item.hide-mobile{display:none}.menu-right{gap:8px;font-size:11px}.desktop{padding:18px 12px;gap:13px}.desktop-icon{width:75px}.icon-art{width:46px;height:46px}.dock{gap:5px}.dock-button{width:45px;height:45px;border-radius:12px}.dock-button img{width:26px;height:26px}.dock-wrap{bottom:9px}.window{top:47%;height:min(500px,calc(100vh - 125px))}}
 </style>
 </head>
 <body>
-<div class="shell">
-<header>
-  <a class="brand" href="./index.html" aria-label="Han apps home"><img src="./assets/han-emblem.svg" alt=""><span>Han</span></a>
-  <nav class="header-actions" aria-label="Account">
-    <a class="header-link" href="./settings.html">Settings</a>
-    <a class="header-link" href="./login.html">Sign in</a>
-  </nav>
+<div class="wallpaper"></div>
+<header class="menubar">
+  <div class="menu-left">
+    <a class="menu-brand" href="./index.html" aria-label="Han desktop"><img src="./assets/han-emblem.svg" alt=""><span>Han</span></a>
+    <span class="menu-item">Desktop</span><span class="menu-item hide-mobile">File</span><span class="menu-item hide-mobile">Window</span><span class="menu-item hide-mobile">Help</span>
+  </div>
+  <div class="menu-right"><a href="./settings.html" aria-label="Settings">⚙</a><span id="dateTime">Today</span></div>
 </header>
-<main>
-  <section class="hero">
-    <div class="eyebrow">Your Han workspace</div>
-    <h1>Everything starts here.</h1>
-    <p>One home for your Han apps. Open what you need, move between tools, and find new apps as they become available.</p>
-  </section>
-  <section aria-labelledby="appsHeading">
-    <div class="section-head"><div><h2 id="appsHeading">Your apps</h2><p>Choose an app to get started.</p></div></div>
-    <div class="app-grid">
-      <a class="app-card available" href="./ai.html">
-        <div class="app-icon"><img src="./assets/han-emblem.svg" alt=""></div>
-        <h3>Han AI</h3>
-        <p>Your AI workspace for research, writing, learning, planning, coding, and creative work.</p>
-        <div class="app-bottom"><span class="status">Available</span><span class="open-label">Open app&nbsp; ↗</span></div>
-      </a>
-      <article class="app-card coming">
-        <div class="app-icon">W</div><h3>Han Write</h3>
-        <p>A focused space for drafting, rewriting, and polishing your ideas.</p>
-        <div class="app-bottom"><span class="status soon">Coming soon</span></div>
-      </article>
-      <article class="app-card coming">
-        <div class="app-icon">&lt;/&gt;</div><h3>Han Code</h3>
-        <p>A dedicated workspace for building, understanding, and reviewing code.</p>
-        <div class="app-bottom"><span class="status soon">Coming soon</span></div>
-      </article>
-      <article class="app-card coming">
-        <div class="app-icon">R</div><h3>Han Research</h3>
-        <p>Organize research, explore sources, and turn information into clear answers.</p>
-        <div class="app-bottom"><span class="status soon">Coming soon</span></div>
-      </article>
-      <article class="app-card coming">
-        <div class="app-icon">F</div><h3>Han Files</h3>
-        <p>A future home for working with your documents and project files.</p>
-        <div class="app-bottom"><span class="status soon">Coming soon</span></div>
-      </article>
-    </div>
-  </section>
+<main class="desktop" aria-label="Desktop apps">
+  <button class="desktop-icon" data-app="ai"><span class="icon-art"><img src="./assets/han-emblem.svg" alt=""></span><span>Han AI</span></button>
+  <button class="desktop-icon" data-app="write"><span class="icon-art">W</span><span>Han Write</span></button>
+  <button class="desktop-icon" data-app="code"><span class="icon-art">&lt;/&gt;</span><span>Han Code</span></button>
+  <button class="desktop-icon" data-app="research"><span class="icon-art">R</span><span>Han Research</span></button>
+  <button class="desktop-icon" data-app="files"><span class="icon-art">F</span><span>Han Files</span></button>
+  <button class="desktop-icon" data-app="settings"><span class="icon-art">⚙</span><span>Settings</span></button>
 </main>
-<footer class="footer"><span>Han · Your workspace</span><a href="./ai.html">Open Han AI</a></footer>
-</div>
+<section class="window open" id="welcomeWindow" aria-label="Welcome window">
+  <div class="titlebar"><div class="traffic"><button aria-label="Close window" data-close></button><button aria-label="Minimize window" data-close></button><button aria-label="Close window" data-close></button></div><span class="window-title">Welcome to Han Desktop</span></div>
+  <div class="window-content"><div><div class="welcome-mark"><img src="./assets/han-emblem.svg" alt="Han"></div><h1>Your workspace. Reimagined.</h1><p>Welcome to Han Desktop. Your apps, tools, and ideas now live together in one place. Open an app from the desktop or the dock to get started.</p><a class="primary" href="./ai.html">Open Han AI&nbsp; ↗</a></div></div>
+</section>
+<div class="dock-wrap" aria-label="App dock"><nav class="dock">
+  <button class="dock-button" data-app="ai" data-label="Han AI"><img src="./assets/han-emblem.svg" alt="Han AI"></button>
+  <button class="dock-button" data-app="write" data-label="Han Write"><span class="dock-letter">W</span></button>
+  <button class="dock-button" data-app="code" data-label="Han Code"><span class="dock-letter">&lt;/&gt;</span></button>
+  <button class="dock-button" data-app="research" data-label="Han Research"><span class="dock-letter">R</span></button>
+  <button class="dock-button" data-app="files" data-label="Han Files"><span class="dock-letter">F</span></button>
+  <span class="dock-separator"></span>
+  <a class="dock-button" href="./settings.html" data-label="Settings"><span class="dock-letter">⚙</span></a>
+  <a class="dock-button" href="./login.html" data-label="Account"><span class="dock-letter">⌁</span></a>
+</nav></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const toast=document.getElementById('toast');let toastTimer;
+function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2300)}
+function openApp(app){
+ if(app==='ai'){window.location.href='./ai.html';return}
+ if(app==='settings'){window.location.href='./settings.html';return}
+ const names={write:'Han Write',code:'Han Code',research:'Han Research',files:'Han Files'};
+ notify(names[app]+' is coming soon.');
+}
+document.querySelectorAll('[data-app]').forEach(el=>el.addEventListener('click',()=>openApp(el.dataset.app)));
+document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',()=>document.getElementById('welcomeWindow').classList.remove('open')));
+function updateClock(){const now=new Date();document.getElementById('dateTime').textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(now)}
+updateClock();setInterval(updateClock,30000);
+</script>
 </body>
 </html>
