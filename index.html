@@ -62,6 +62,17 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
 .ai-resize.se{bottom:0;right:0;cursor:nwse-resize}.ai-resize.sw{bottom:0;left:0;cursor:nesw-resize}
 @media(max-width:600px){.ai-window{left:7px;top:43px;transform:none;width:calc(100vw - 14px);height:calc(100vh - 139px);min-width:0;min-height:260px}.ai-window.maximized{left:7px;top:43px;transform:none;width:calc(100vw - 14px);height:calc(100vh - 139px)}.ai-titlebar{height:39px;padding:0 9px;gap:8px}}
 
+
+.ai-window.fullscreen{inset:0!important;left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;border:0;border-radius:0;box-shadow:none;background:#0d0d0d}
+.ai-window.fullscreen .ai-titlebar,.ai-window.fullscreen .ai-resize{display:none}
+body.ai-fullscreen .menubar{display:none}
+body.ai-fullscreen .desktop{display:none}
+body.ai-fullscreen .dock-wrap{opacity:0;visibility:hidden;transform:translate(-50%,18px);pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s}
+body.ai-fullscreen .dock-wrap:hover,body.ai-fullscreen .dock-reveal-strip:hover + .dock-wrap,body.ai-fullscreen .dock-wrap.force-show{opacity:1;visibility:visible;transform:translate(-50%,0);pointer-events:auto}
+.dock-reveal-strip{display:none}
+body.ai-fullscreen .dock-reveal-strip{display:block;position:fixed;z-index:17;left:0;right:0;bottom:0;height:22px}
+@media(max-width:600px){.ai-window.fullscreen{left:0!important;top:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0}.ai-window.fullscreen .ai-window-body{padding:0}}
+
 </style>
 </head>
 <body>
@@ -93,6 +104,7 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
   <div class="ai-window-body"><iframe id="hanAiFrame" title="Han AI" src="about:blank" allow="clipboard-read; clipboard-write"></iframe></div>
   <div class="ai-resize n" data-resize="n"></div><div class="ai-resize s" data-resize="s"></div><div class="ai-resize e" data-resize="e"></div><div class="ai-resize w" data-resize="w"></div><div class="ai-resize ne" data-resize="ne"></div><div class="ai-resize nw" data-resize="nw"></div><div class="ai-resize se" data-resize="se"></div><div class="ai-resize sw" data-resize="sw"></div>
 </section>
+<div class="dock-reveal-strip" aria-hidden="true"></div>
 <div class="dock-wrap" aria-label="App dock"><nav class="dock">
   <button class="dock-button" data-app="ai" data-label="Han AI"><img src="./assets/han-emblem.svg" alt="Han AI"></button>
   <button class="dock-button" data-app="write" data-label="Han Write"><span class="dock-letter">W</span></button>
@@ -119,7 +131,8 @@ function openHanAI(){
  aiWindow.style.zIndex='16';
 }
 function closeHanAI(){
- aiWindow.classList.remove('open','maximized');
+ aiWindow.classList.remove('open','maximized','fullscreen');
+ document.body.classList.remove('ai-fullscreen');
  aiWindow.setAttribute('aria-hidden','true');
  aiDockButton?.classList.remove('running');
 }
@@ -133,12 +146,29 @@ document.querySelectorAll('[data-app]').forEach(el=>el.addEventListener('click',
 document.querySelectorAll('[data-open-ai]').forEach(el=>el.addEventListener('click',openHanAI));
 document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',()=>document.getElementById('welcomeWindow').classList.remove('open')));
 document.getElementById('aiClose').addEventListener('click',closeHanAI);
-document.getElementById('aiMinimize').addEventListener('click',()=>aiWindow.classList.remove('open'));
-document.getElementById('aiMaximize').addEventListener('click',()=>{
- aiWindow.classList.remove('maximized');
+document.getElementById('aiMinimize').addEventListener('click',()=>{aiWindow.classList.remove('open','fullscreen');document.body.classList.remove('ai-fullscreen')});
+function exitAIFullscreen(){
+ aiWindow.classList.remove('fullscreen');
+ document.body.classList.remove('ai-fullscreen');
  aiWindow.style.width='min(920px, calc(100vw - 80px))';
  aiWindow.style.height='min(640px, calc(100vh - 190px))';
  aiWindow.style.left='50%';aiWindow.style.top='49%';aiWindow.style.transform='translate(-50%,-50%)';
+}
+document.getElementById('aiMaximize').addEventListener('click',()=>{
+ aiWindow.classList.toggle('fullscreen');
+ document.body.classList.toggle('ai-fullscreen',aiWindow.classList.contains('fullscreen'));
+ if(aiWindow.classList.contains('fullscreen')){
+  aiWindow.style.left='0';aiWindow.style.top='0';aiWindow.style.width='100vw';aiWindow.style.height='100vh';aiWindow.style.transform='none';
+ }else exitAIFullscreen();
+});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&aiWindow.classList.contains('fullscreen'))exitAIFullscreen();
+});
+document.querySelector('.dock-reveal-strip')?.addEventListener('click',()=>{
+ document.querySelector('.dock-wrap')?.classList.toggle('force-show');
+});
+document.querySelector('.dock-wrap')?.addEventListener('mouseleave',()=>{
+ document.querySelector('.dock-wrap')?.classList.remove('force-show');
 });
 let dragState=null;
 const aiTitlebar=document.getElementById('aiTitlebar');
