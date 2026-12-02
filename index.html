@@ -73,6 +73,18 @@ body.ai-fullscreen .dock-wrap:hover,body.ai-fullscreen .dock-reveal-strip:hover 
 body.ai-fullscreen .dock-reveal-strip{display:block;position:fixed;z-index:17;left:0;right:0;bottom:0;height:22px}
 @media(max-width:600px){.ai-window.fullscreen{left:0!important;top:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0}.ai-window.fullscreen .ai-window-body{padding:0}}
 
+
+.menubar{display:none!important}
+.desktop{inset:0 0 82px}
+.dock-reveal-strip{height:76px!important}
+.traffic button{position:relative;display:grid;place-items:center}
+.traffic button:after{position:absolute;inset:0;display:grid;place-items:center;color:rgba(35,25,25,.9);font:800 10px/1 Arial;opacity:0;transition:opacity .12s;pointer-events:none}
+.traffic button:hover:after{opacity:1}
+.traffic button:nth-child(1):after{content:"×";font-size:13px}
+.traffic button:nth-child(2):after{content:"−";font-size:12px}
+.traffic button:nth-child(3):after{content:"⛶";font-size:9px}
+.welcome-window-fullscreen{inset:0!important;left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;border-radius:0!important}
+
 </style>
 </head>
 <body>
@@ -93,7 +105,7 @@ body.ai-fullscreen .dock-reveal-strip{display:block;position:fixed;z-index:17;le
   <button class="desktop-icon" data-app="settings"><span class="icon-art">⚙</span><span>Settings</span></button>
 </main>
 <section class="window open" id="welcomeWindow" aria-label="Welcome window">
-  <div class="titlebar"><div class="traffic"><button aria-label="Close window" data-close></button><button aria-label="Minimize window" data-close></button><button aria-label="Close window" data-close></button></div><span class="window-title">Welcome to Han Desktop</span></div>
+  <div class="titlebar"><div class="traffic"><button type="button" aria-label="Close window" id="welcomeClose"></button><button type="button" aria-label="Minimize window" id="welcomeMinimize" style="background:#ffbd2e"></button><button type="button" aria-label="Fullscreen window" id="welcomeMaximize" style="background:#28c840"></button></div><span class="window-title">Welcome to Han Desktop</span></div>
   <div class="window-content"><div><div class="welcome-mark"><img src="./assets/han-emblem.svg" alt="Han"></div><h1>Your workspace. Reimagined.</h1><p>Welcome to Han Desktop. Your apps, tools, and ideas now live together in one place. Open an app from the desktop or the dock to get started.</p><button class="primary" type="button" data-open-ai>Open Han AI&nbsp; ↗</button></div></div>
 </section>
 <section class="ai-window" id="aiWindow" aria-label="Han AI app window" aria-hidden="true">
@@ -144,7 +156,10 @@ function openApp(app){
 }
 document.querySelectorAll('[data-app]').forEach(el=>el.addEventListener('click',()=>openApp(el.dataset.app)));
 document.querySelectorAll('[data-open-ai]').forEach(el=>el.addEventListener('click',openHanAI));
-document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',()=>document.getElementById('welcomeWindow').classList.remove('open')));
+const welcomeWindow=document.getElementById('welcomeWindow');
+document.getElementById('welcomeClose').addEventListener('click',()=>welcomeWindow.classList.remove('open','welcome-window-fullscreen'));
+document.getElementById('welcomeMinimize').addEventListener('click',()=>welcomeWindow.classList.remove('open','welcome-window-fullscreen'));
+document.getElementById('welcomeMaximize').addEventListener('click',()=>welcomeWindow.classList.toggle('welcome-window-fullscreen'));
 document.getElementById('aiClose').addEventListener('click',closeHanAI);
 document.getElementById('aiMinimize').addEventListener('click',()=>{aiWindow.classList.remove('open','fullscreen');document.body.classList.remove('ai-fullscreen')});
 function exitAIFullscreen(){
