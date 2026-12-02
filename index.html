@@ -35,7 +35,7 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
 .toast{position:fixed;z-index:30;left:50%;bottom:91px;transform:translate(-50%,12px);padding:10px 14px;border-radius:10px;background:rgba(20,21,28,.9);border:1px solid #ffffff2b;backdrop-filter:blur(20px);font-size:12px;color:#f4f4f6;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:600px){.menubar{padding:0 11px}.menu-left{gap:10px}.menu-item.hide-mobile{display:none}.menu-right{gap:8px;font-size:11px}.desktop{padding:18px 12px;gap:13px}.desktop-icon{width:75px}.icon-art{width:46px;height:46px}.dock{gap:5px}.dock-button{width:45px;height:45px;border-radius:12px}.dock-button img{width:26px;height:26px}.dock-wrap{bottom:9px}.window{top:47%;height:min(500px,calc(100vh - 125px))}}
 
-.ai-window{position:fixed;z-index:14;left:50%;top:49%;transform:translate(-50%,-50%);width:min(920px,calc(100vw - 80px));height:min(640px,calc(100vh - 190px));min-width:340px;min-height:300px;border:1px solid rgba(255,255,255,.25);border-radius:15px;background:rgba(19,20,26,.94);backdrop-filter:blur(28px);box-shadow:0 28px 100px #000a;overflow:hidden;display:none;flex-direction:column}
+.ai-window{position:fixed;z-index:14;left:50%;top:49%;transform:translate(-50%,-50%);width:min(920px,calc(100vw - 80px));height:min(720px,calc(100dvh - 150px));min-width:340px;min-height:250px;border:1px solid rgba(255,255,255,.25);border-radius:15px;background:rgba(19,20,26,.94);backdrop-filter:blur(28px);box-shadow:0 28px 100px #000a;overflow:hidden;display:none;flex-direction:column}
 .ai-window.open{display:flex;animation:aiAppear .18s ease-out}
 .ai-window.maximized{width:min(1080px,calc(100vw - 42px));height:min(720px,calc(100vh - 145px));min-width:340px;min-height:300px;left:50%;top:49%;transform:translate(-50%,-50%);border-radius:15px}
 .ai-titlebar{height:42px;flex:none;display:flex;align-items:center;gap:13px;padding:0 13px;background:rgba(255,255,255,.055);border-bottom:1px solid #ffffff1c;cursor:grab;user-select:none}
@@ -45,7 +45,13 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
 .ai-tab img{width:15px;height:15px;object-fit:contain}
 .ai-tab-add{width:27px;height:27px;border:0;border-radius:7px;background:transparent;color:#aaa;font-size:18px}
 .ai-tab-add:hover{background:#ffffff18;color:#fff}
-.ai-window-body{flex:1;min-height:0;background:#0d0d0d}
+.ai-window-body{flex:1;min-height:0;min-width:0;overflow:hidden;background:#0d0d0d}
+.ai-window-body iframe{min-height:0}
+.app-window{position:fixed;z-index:16;left:50%;top:49%;transform:translate(-50%,-50%);width:min(1040px,calc(100vw - 54px));height:min(760px,calc(100dvh - 130px));min-width:320px;min-height:250px;border:1px solid #ffffff40;border-radius:15px;background:#101014;box-shadow:0 28px 100px #000a;overflow:hidden;display:none;flex-direction:column}
+.app-window.open{display:flex}
+.app-window .ai-window-body{flex:1;min-height:0}
+.app-window iframe{width:100%;height:100%;min-height:0;border:0;display:block}
+@media(max-width:600px){.app-window{left:6px;top:42px;transform:none;width:calc(100vw - 12px);height:calc(100dvh - 84px);min-width:0;min-height:220px;border-radius:12px}}
 .ai-window-body iframe{display:block;width:100%;height:100%;border:0;background:#0d0d0d}
 .ai-window .traffic{flex:none}
 .dock-button.running:before{content:"";position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 5px #fff}
@@ -108,7 +114,7 @@ body.ai-fullscreen .dock-reveal-strip{display:block;position:fixed;z-index:17;le
   <button class="desktop-icon" data-app="code"><span class="icon-art">&lt;/&gt;</span><span>Han Code</span></button>
   <button class="desktop-icon" data-app="research"><span class="icon-art">R</span><span>Han Research</span></button>
   <button class="desktop-icon" data-app="files"><span class="icon-art">F</span><span>Han Files</span></button>
-  <button class="desktop-icon" data-app="settings"><span class="icon-art">⚙</span><span>Desktop Settings</span></button><button class="desktop-icon" data-app="account"><span class="icon-art" id="desktopAvatarIcon">⌁</span><span>Account</span></button>
+  <button class="desktop-icon" data-app="settings"><span class="icon-art">⚙</span><span>Desktop Settings</span></button><button class="desktop-icon" data-app="account"><span class="icon-art" id="desktopAvatarIcon">⌁</span><span>Account</span></button><button class="desktop-icon" data-app="store"><span class="icon-art">▣</span><span>Han Store</span></button><button class="desktop-icon" data-app="admin"><span class="icon-art">⌘</span><span>Han Admin</span></button>
 </main>
 <section class="window open" id="welcomeWindow" aria-label="Welcome window">
   <div class="titlebar"><div class="traffic"><button type="button" aria-label="Close window" id="welcomeClose"></button><button type="button" aria-label="Minimize window" id="welcomeMinimize" style="background:#ffbd2e"></button><button type="button" aria-label="Fullscreen window" id="welcomeMaximize" style="background:#28c840"></button></div><span class="window-title">Welcome to Han Desktop</span></div>
@@ -129,7 +135,7 @@ body.ai-fullscreen .dock-reveal-strip{display:block;position:fixed;z-index:17;le
 </section>
 <section class="settings-window" id="accountWindow" aria-label="Han Account window" aria-hidden="true">
 <div class="ai-titlebar"><div class="traffic"><button type="button" aria-label="Close Account" id="accountClose" style="background:#ff6058"></button><button type="button" aria-label="Minimize Account" id="accountMinimize" style="background:#ffbd2e"></button><button type="button" aria-label="Fullscreen Account" id="accountMaximize" style="background:#28c840"></button></div><div class="ai-tabs"><div class="ai-tab">Account</div></div></div>
-<div class="ai-window-body"><iframe id="accountFrame" title="Han Account" src="./account.html?embed=1"></iframe></div></section><div class="dock-reveal-strip" aria-hidden="true"></div>
+<div class="ai-window-body"><iframe id="accountFrame" title="Han Account" src="./account.html?embed=1"></iframe></div></section><section class="app-window" id="appWindow" aria-label="Han app" aria-hidden="true"><div class="ai-titlebar"><div class="traffic"><button type="button" id="appClose" aria-label="Close app" style="background:#ff6058"></button><button type="button" id="appMinimize" aria-label="Minimize app" style="background:#ffbd2e"></button><button type="button" id="appMaximize" aria-label="Fullscreen app" style="background:#28c840"></button></div><div class="ai-tabs"><div class="ai-tab" id="appWindowTitle">Han App</div></div></div><div class="ai-window-body"><iframe id="appWindowFrame" title="Han app" sandbox="allow-scripts allow-forms allow-downloads allow-modals"></iframe></div></section><div class="dock-reveal-strip" aria-hidden="true"></div>
 <div class="dock-wrap" aria-label="App dock"><nav class="dock">
   <button class="dock-button" data-app="ai" data-label="Han AI"><img src="./assets/han-emblem.svg" alt="Han AI"></button>
   <button class="dock-button" data-app="write" data-label="Han Write"><span class="dock-letter">W</span></button>
@@ -138,7 +144,7 @@ body.ai-fullscreen .dock-reveal-strip{display:block;position:fixed;z-index:17;le
   <button class="dock-button" data-app="files" data-label="Han Files"><span class="dock-letter">F</span></button>
   <span class="dock-separator"></span>
   <button class="dock-button" data-app="settings" data-label="Settings"><span class="dock-letter">⚙</span></button>
-  <button class="dock-button" data-app="account" data-label="Account"><span class="dock-letter">⌁</span></button>
+  <button class="dock-button" data-app="account" data-label="Account"><span class="dock-letter">⌁</span></button><button class="dock-button" data-app="store" data-label="Han Store"><span class="dock-letter">▣</span></button><button class="dock-button" data-app="admin" data-label="Han Admin"><span class="dock-letter">⌘</span></button>
 </nav></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -151,6 +157,10 @@ const settingsWindow=document.getElementById('settingsWindow');
 const settingsDockButton=document.querySelector('.dock-button[data-app="settings"]');
 const accountWindow=document.getElementById('accountWindow');
 const accountDockButton=document.querySelector('.dock-button[data-app="account"]');
+const appWindow=document.getElementById('appWindow');const appWindowFrame=document.getElementById('appWindowFrame');const appDockButtons={store:document.querySelector('.dock-button[data-app="store"]'),admin:document.querySelector('.dock-button[data-app="admin"]')};let appFullscreen=false;
+function openStandaloneApp(app){const map={store:['Han Store','./store.html'],admin:['Han Admin','./han-admin.html']};const item=map[app];if(!item)return;document.getElementById('appWindowTitle').textContent=item[0];if(appWindowFrame.dataset.src!==item[1]){appWindowFrame.src=item[1];appWindowFrame.dataset.src=item[1]}appWindow.classList.add('open');appWindow.classList.remove('fullscreen');appWindow.setAttribute('aria-hidden','false');appDockButtons[app]?.classList.add('running');appWindow.style.zIndex='19'}
+function closeStandaloneApp(){appWindow.classList.remove('open','fullscreen');appWindow.setAttribute('aria-hidden','true');Object.values(appDockButtons).forEach(b=>b?.classList.remove('running'))}
+document.getElementById('appClose').addEventListener('click',closeStandaloneApp);document.getElementById('appMinimize').addEventListener('click',()=>appWindow.classList.remove('open'));document.getElementById('appMaximize').addEventListener('click',()=>appWindow.classList.toggle('fullscreen'));
 function openAccount(){accountWindow.classList.add('open');accountWindow.classList.remove('fullscreen');accountWindow.setAttribute('aria-hidden','false');accountDockButton?.classList.add('running')}
 function closeAccount(){accountWindow.classList.remove('open','fullscreen');accountWindow.setAttribute('aria-hidden','true');accountDockButton?.classList.remove('running')}
 document.getElementById('accountClose').addEventListener('click',closeAccount);
@@ -161,7 +171,7 @@ function closeSettings(){settingsWindow.classList.remove('open','fullscreen');se
 document.getElementById('settingsClose').addEventListener('click',closeSettings);
 document.getElementById('settingsMinimize').addEventListener('click',()=>settingsWindow.classList.remove('open'));
 document.getElementById('settingsMaximize').addEventListener('click',()=>settingsWindow.classList.toggle('fullscreen'));
-function applyDesktopPreferences(prefs={}){const presets={default:'radial-gradient(ellipse at 18% 25%,rgba(84,95,145,.78),transparent 34%),radial-gradient(ellipse at 82% 20%,rgba(115,82,137,.72),transparent 34%),radial-gradient(ellipse at 52% 88%,rgba(40,105,124,.78),transparent 42%),linear-gradient(135deg,#111522,#22253b 52%,#101d2a)',midnight:'linear-gradient(135deg,#05070d,#111827 55%,#090b12)',ocean:'radial-gradient(ellipse at 20% 20%,#1b647b,transparent 45%),linear-gradient(135deg,#061c2b,#102f48 60%,#08131f)',sunset:'radial-gradient(ellipse at 80% 20%,#8a4d61,transparent 42%),linear-gradient(135deg,#24152d,#59334a 55%,#171522)',slate:'linear-gradient(135deg,#20242c,#414955 55%,#151920)'};document.querySelector('.wallpaper').style.background=presets[prefs.background_key||localStorage.getItem('han_desktop_background')||'default']||presets.default;if(prefs.background_path){const client=window.rangersSupabase;if(client){const url=client.storage.from('han-user-assets').getPublicUrl(prefs.background_path).data.publicUrl;document.querySelector('.wallpaper').style.background='center / cover no-repeat url('+JSON.stringify(url)+')'}}if(Array.isArray(prefs.pinned_apps))renderDock(prefs.pinned_apps);if(prefs.desktop_positions)applyDesktopPositions(prefs.desktop_positions)}
+function applyDesktopPreferences(prefs={}){const presets={default:'radial-gradient(ellipse at 18% 25%,rgba(84,95,145,.78),transparent 34%),radial-gradient(ellipse at 82% 20%,rgba(115,82,137,.72),transparent 34%),radial-gradient(ellipse at 52% 88%,rgba(40,105,124,.78),transparent 42%),linear-gradient(135deg,#111522,#22253b 52%,#101d2a)',midnight:'linear-gradient(135deg,#05070d,#111827 55%,#090b12)',ocean:'radial-gradient(ellipse at 20% 20%,#1b647b,transparent 45%),linear-gradient(135deg,#061c2b,#102f48 60%,#08131f)',sunset:'radial-gradient(ellipse at 80% 20%,#8a4d61,transparent 42%),linear-gradient(135deg,#24152d,#59334a 55%,#171522)',slate:'linear-gradient(135deg,#20242c,#414955 55%,#151920)'};document.querySelector('.wallpaper').style.background=presets[prefs.background_key||localStorage.getItem('han_desktop_background')||'default']||presets.default;if(prefs.background_path){const client=window.rangersSupabase;if(client){const url=client.storage.from('han-user-assets').getPublicUrl(prefs.background_path).data.publicUrl+'?v='+encodeURIComponent(prefs.updated_at||Date.now());document.querySelector('.wallpaper').style.background='center / cover no-repeat url('+JSON.stringify(url)+')'}}if(Array.isArray(prefs.pinned_apps))renderDock(prefs.pinned_apps);if(prefs.desktop_positions)applyDesktopPositions(prefs.desktop_positions)}
 applyDesktopPreferences();
 function renderDock(pinned){document.querySelectorAll('.dock-button[data-app]').forEach(el=>{el.style.display=pinned.includes(el.dataset.app)?'grid':'none'})}
 function applyDesktopPositions(positions){document.querySelectorAll('.desktop-icon[data-app]').forEach(el=>{const p=positions[el.dataset.app];if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)){el.style.position='fixed';el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.margin=0}})}
@@ -186,7 +196,7 @@ function closeHanAI(){
 }
 function openApp(app){
  if(app==='ai'){openHanAI();return}
- if(app==='settings'){openSettings();return}if(app==='account'){openAccount();return}
+ if(app==='settings'){openSettings();return}if(app==='account'){openAccount();return}if(app==='store'||app==='admin'){openStandaloneApp(app);return}
  const names={write:'Han Write',code:'Han Code',research:'Han Research',files:'Han Files'};
  notify(names[app]+' is coming soon.');
 }
@@ -213,7 +223,7 @@ document.getElementById('aiMaximize').addEventListener('click',()=>{
  }else exitAIFullscreen();
 });
 document.addEventListener('keydown',event=>{
- if(event.key==='Escape'&&aiWindow.classList.contains('fullscreen'))exitAIFullscreen();if(event.key==='Escape'&&settingsWindow.classList.contains('fullscreen'))settingsWindow.classList.remove('fullscreen');if(event.key==='Escape'&&accountWindow.classList.contains('fullscreen'))accountWindow.classList.remove('fullscreen');
+ if(event.key==='Escape'&&aiWindow.classList.contains('fullscreen'))exitAIFullscreen();if(event.key==='Escape'&&settingsWindow.classList.contains('fullscreen'))settingsWindow.classList.remove('fullscreen');if(event.key==='Escape'&&accountWindow.classList.contains('fullscreen'))accountWindow.classList.remove('fullscreen');if(event.key==='Escape'&&appWindow.classList.contains('fullscreen'))appWindow.classList.remove('fullscreen');
 });
 document.querySelector('.dock-reveal-strip')?.addEventListener('click',()=>{
  document.querySelector('.dock-wrap')?.classList.toggle('force-show');
