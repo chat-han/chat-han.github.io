@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101010">
+  <title>Han Write</title>
+  <style>
+    :root{color-scheme:dark;font:14px system-ui,sans-serif;background:#101012;color:#f3f3f5;--line:#303034;--muted:#a3a3ad}
+    *{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:radial-gradient(ellipse at 20% -15%,#28232c 0,transparent 45%),#101012}
+    header{display:flex;align-items:center;gap:9px;min-height:54px;padding:9px 14px;border-bottom:1px solid var(--line);background:#151518}.brand{font-weight:800;margin-right:auto}.button,select{min-height:35px;padding:7px 11px;border:1px solid #414147;border-radius:9px;background:#222226;color:#eee;font:inherit}.button{cursor:pointer}.button:hover{background:#303036}.button.primary{background:#eee;color:#111;font-weight:700}
+    main{width:min(920px,100%);margin:0 auto;padding:clamp(18px,4vw,44px) clamp(14px,4vw,36px);flex:1;display:flex;flex-direction:column;min-height:0}.title{width:100%;border:0;outline:0;background:transparent;color:#fff;font:750 clamp(25px,4vw,38px)/1.2 system-ui,sans-serif;letter-spacing:-.035em;padding:5px 0 14px}.title::placeholder{color:#676770}.body{width:100%;flex:1;min-height:220px;resize:none;border:0;outline:0;background:transparent;color:#d8d8dd;font:15px/1.85 Georgia,"Times New Roman",serif;padding:8px 0}.body::placeholder{color:#777780}.status{padding:8px 14px;border-top:1px solid #27272b;color:#a4a4ad;font-size:11px}
+    @media(max-width:600px){header{flex-wrap:wrap}.brand{width:100%}main{padding-top:20px}.body{font-size:14px}}
+  </style>
+</head>
+<body>
+  <header><strong class="brand">Han Write</strong><select id="documents" aria-label="Saved documents"></select><button class="button" id="newDocument" type="button">New</button><button class="button" id="download" type="button">Download</button></header>
+  <main><input class="title" id="title" maxlength="160" placeholder="Untitled" aria-label="Document title"><textarea class="body" id="body" placeholder="Start writing…" aria-label="Document text"></textarea></main>
+  <div class="status" id="status" role="status" aria-live="polite">Saved privately in this browser.</div>
+  <script src="./han-storage.js"></script><script src="./write.js" defer></script>
+</body>
+</html>
+

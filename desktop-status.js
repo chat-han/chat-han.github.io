@@ -1,31 +1,5 @@
 (() => {
-  const time = document.getElementById("dateTime");
-  const timezone = document.getElementById("systemTimezone");
   const batteryLabel = document.getElementById("systemBattery");
-
-  function updateClock() {
-    const now = new Date();
-    if (time) {
-      time.textContent = new Intl.DateTimeFormat(undefined, {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit"
-      }).format(now);
-      time.title = "Uses this device's local date and time.";
-    }
-    if (timezone) {
-      timezone.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "Local time";
-      timezone.title = "Time zone from this device's regional settings.";
-    }
-  }
-
-  updateClock();
-  window.setInterval(updateClock, 15000);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) updateClock();
-  });
 
   function showBatteryUnavailable() {
     if (!batteryLabel) return;
@@ -57,3 +31,4 @@
 
   setupBatteryStatus();
 })();
+

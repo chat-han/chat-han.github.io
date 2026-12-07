@@ -31,9 +31,16 @@ Enable GitHub Pages for the `main` branch, root folder, after reviewing and merg
 - HTML, CSS, and JavaScript run in a sandboxed preview. Python, Java, C++, and Go can be edited and downloaded; a language execution service is not connected yet.
 - The preview blocks network requests and runs without access to the Han account session.
 
+## Han Write, Research, and Files
+- Write documents, research projects, and imported text files are stored in IndexedDB in the current browser profile. Browser storage is limited and can be cleared by the browser or by clearing site data; it is not unlimited cloud storage.
+- Han Files reports the quota the browser exposes, supports JSON backup download and restore, and offers optional Google Drive backup and restore only after a user chooses those actions.
+- Google Drive uses the connected Google account's own storage quota. To enable the connection, configure a Google OAuth web client ID for the deployed origin, allow the Google Identity Services client, and enter the client ID in Han Files. The app requests the `drive.file` scope and keeps its short-lived access token in memory. Do not put a client secret in the frontend.
+- Drive backups contain the Han documents in that browser profile. Confirmations appear before upload and restore. Newer local files are kept when restoring an older backup.
+
 ## Checks
 Run the regression checks with Node.js:
 
 ```sh
 node --test tests/*.test.js
 ```
+

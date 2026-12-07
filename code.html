@@ -6,33 +6,43 @@
   <meta name="theme-color" content="#101010">
   <title>Han Code</title>
   <style>
-    :root{color-scheme:dark;font:14px system-ui,sans-serif;background:#101010;color:#f4f4f4}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column}.top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #303030;background:#171717}.brand{font-weight:800;margin-right:auto}.select,.button{border:1px solid #414141;border-radius:8px;background:#222;color:#eee;padding:8px 10px;font:inherit}.button{cursor:pointer}.button.primary{background:#eee;color:#111;border-color:#eee;font-weight:700}.button:disabled{opacity:.45;cursor:not-allowed}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,38%);gap:12px;padding:12px;flex:1;min-height:0}.editor-panel,.preview-panel{display:flex;flex-direction:column;min-height:380px;border:1px solid #303030;border-radius:12px;overflow:hidden;background:#151515}.panel-title{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid #303030;color:#c7c7c7;font-size:12px}.editor{resize:none;flex:1;width:100%;min-height:320px;border:0;outline:0;padding:14px;background:#101010;color:#e9e9e9;font:13px/1.55 Consolas,"Cascadia Code",monospace;tab-size:4;white-space:pre;overflow:auto}.preview{border:0;background:#fff;flex:1;min-height:320px;width:100%}.status{min-height:22px;padding:4px 12px 10px;color:#aaa;font-size:12px}.help{padding:0 14px 12px;color:#999;font-size:11px;line-height:1.5}.help a{color:#ddd}@media(max-width:760px){.layout{grid-template-columns:1fr;grid-template-rows:minmax(280px,1fr) minmax(220px,.8fr)}.editor-panel,.preview-panel{min-height:220px}.editor,.preview{min-height:180px}.top{flex-wrap:wrap}.brand{width:100%}}
+    :root{color-scheme:dark;font:14px/1.45 system-ui,sans-serif;background:#0d0d0f;color:#f4f4f6;--panel:#151518;--line:#303034;--muted:#a5a5ad}
+    *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{display:flex;flex-direction:column;min-height:0;background:radial-gradient(ellipse at 20% -15%,#24242d 0,transparent 48%),#0d0d0f}
+    button,select,textarea{font:inherit}.top{display:flex;align-items:center;gap:9px;min-height:58px;padding:10px 14px;border-bottom:1px solid var(--line);background:#151518}.brand{display:flex;align-items:center;gap:9px;margin-right:auto;font-weight:800;letter-spacing:.01em}.brand-mark{display:grid;place-items:center;width:32px;height:32px;border:1px solid #505057;border-radius:9px;background:linear-gradient(145deg,#303039,#19191d);font:800 13px ui-monospace,monospace}.language-control{display:flex;align-items:center;gap:8px;color:#bdbdc4;font-size:12px}.select,.button{min-height:36px;border:1px solid #414147;border-radius:9px;background:#222226;color:#eee;padding:7px 11px}.select:focus-visible,.button:focus-visible,.editor:focus-visible{outline:2px solid #aaa;outline-offset:2px}.button{cursor:pointer;transition:background .15s,border-color .15s,transform .15s}.button:hover:not(:disabled){background:#303036;border-color:#606068}.button:active:not(:disabled){transform:translateY(1px)}.button.primary{background:#eee;color:#111;border-color:#eee;font-weight:750}.button.primary:hover:not(:disabled){background:#d8d8dc}.button:disabled{opacity:.45;cursor:not-allowed}.button.subtle{background:transparent;border-color:transparent;color:#c5c5cb}.tool-separator{height:24px;width:1px;background:#36363b;margin:0 2px}
+    .layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(260px,.88fr);gap:12px;padding:12px;flex:1;min-width:0;min-height:0}.panel{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid #303034;border-radius:12px;background:rgba(20,20,23,.95);box-shadow:0 10px 28px #0003}.panel-title{display:flex;align-items:center;gap:9px;min-height:40px;padding:8px 11px;border-bottom:1px solid #303034;color:#d5d5da;font-size:12px}.file-name{font:600 11px ui-monospace,monospace;color:#eee}.language-badge,.hint-badge{margin-left:auto;color:#909098;font-size:10px}.editor-area{display:grid;grid-template-columns:42px minmax(0,1fr);flex:1;min-height:0;background:#101012}.line-numbers{overflow:hidden;padding:13px 8px 13px 0;border-right:1px solid #26262b;color:#66666e;text-align:right;white-space:pre;font:12px/1.65 ui-monospace,Consolas,monospace;user-select:none}.editor{resize:none;width:100%;height:100%;min-height:0;border:0;outline:0;padding:13px 15px;background:transparent;color:#ececf0;font:12px/1.65 ui-monospace,"Cascadia Code",Consolas,monospace;tab-size:4;white-space:pre;overflow:auto;caret-color:#fff}.editor::selection{background:#454550}.preview{border:0;background:#fff;flex:1;min-height:0;width:100%}.empty-preview{display:grid;place-items:center;flex:1;padding:24px;text-align:center;color:#777780;font-size:12px}.empty-preview strong{display:block;color:#c3c3ca;font-size:13px;margin-bottom:5px}.statusbar{display:flex;align-items:center;gap:8px;min-height:34px;padding:5px 14px;color:#b5b5bd;font-size:11px}.status-dot{width:7px;height:7px;border-radius:50%;background:#86868f;flex:none}.statusbar[data-state="saved"] .status-dot{background:#93c6a3}.statusbar[data-state="error"]{color:#ffb2ae}.statusbar[data-state="error"] .status-dot{background:#ff6d65}.shortcuts{margin-left:auto;color:#777780}.help{padding:0 14px 11px;color:#85858e;font-size:10px;line-height:1.5}.help strong{color:#bdbdc4;font-weight:600}
+    @media(max-width:720px){.top{flex-wrap:wrap}.brand{width:100%}.language-control{margin-right:auto}.layout{grid-template-columns:1fr;grid-template-rows:minmax(180px,1fr) minmax(170px,.8fr);gap:9px;padding:9px}.shortcuts{display:none}.help{font-size:9px}}
+    @media(max-height:540px) and (min-width:721px){.top{min-height:48px;padding:6px 10px}.layout{padding:8px}.help{padding-bottom:6px}.panel-title{min-height:32px;padding:5px 9px}}
   </style>
 </head>
 <body>
   <header class="top">
-    <strong class="brand">Han Code</strong>
-    <label for="language">Language</label>
-    <select class="select" id="language" aria-label="Programming language">
-      <option value="javascript">JavaScript</option><option value="html">HTML</option><option value="css">CSS</option>
-      <option value="python">Python</option><option value="java">Java</option><option value="cpp">C++</option><option value="go">Go</option>
-    </select>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Han Code</span></div>
+    <label class="language-control" for="language">Language
+      <select class="select" id="language" aria-label="Programming language">
+        <option value="javascript">JavaScript</option><option value="html">HTML</option><option value="css">CSS</option>
+        <option value="python">Python</option><option value="java">Java</option><option value="cpp">C++</option><option value="go">Go</option>
+      </select>
+    </label>
+    <div class="tool-separator" aria-hidden="true"></div>
+    <button class="button subtle" id="reset" type="button" title="Restore the starter example">Reset</button>
     <button class="button" id="copy" type="button">Copy</button>
     <button class="button" id="download" type="button">Download</button>
     <button class="button primary" id="run" type="button">Run preview</button>
   </header>
   <main class="layout">
-    <section class="editor-panel" aria-label="Code editor">
-      <div class="panel-title"><span id="fileName">main.js</span><span id="editorHint"></span></div>
-      <textarea class="editor" id="source" aria-label="Source code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <section class="panel" aria-label="Code editor">
+      <div class="panel-title"><span class="file-name" id="fileName">main.js</span><span class="language-badge" id="editorHint"></span><span class="hint-badge">Tab inserts spaces</span></div>
+      <div class="editor-area"><pre class="line-numbers" id="lineNumbers" aria-hidden="true">1</pre><textarea class="editor" id="source" aria-label="Source code" aria-describedby="editorHelp" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div>
     </section>
-    <section class="preview-panel" aria-label="Code preview">
-      <div class="panel-title">Preview <span id="previewHint"></span></div>
-      <iframe class="preview" id="output" title="Sandboxed code preview" sandbox="allow-scripts"></iframe>
+    <section class="panel" aria-label="Code preview">
+      <div class="panel-title"><span>Preview</span><span class="hint-badge" id="previewHint">Run your code to see it here</span></div>
+      <div class="empty-preview" id="previewEmpty"><div><strong>Your preview appears here</strong>Run JavaScript, HTML, or CSS in an isolated frame.</div></div>
+      <iframe class="preview" id="output" title="Sandboxed code preview" sandbox="allow-scripts" hidden></iframe>
     </section>
   </main>
-  <p class="status" id="status" role="status" aria-live="polite">Code is saved in this browser.</p>
-  <p class="help">HTML, CSS, and JavaScript can run in the sandboxed preview. Python, Java, C++, and Go are supported for editing and downloads; running them needs a language runtime or a code execution API. Preview pages cannot access your Han account or other websites.</p>
+  <div class="statusbar" id="statusBar" data-state="saved" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="status">Drafts save in this browser.</span><span class="shortcuts">Ctrl/⌘ + Enter to run · Ctrl/⌘ + S to save</span></div>
+  <p class="help" id="editorHelp"><strong>Safe preview:</strong> JavaScript, HTML, and CSS run in a sandbox with network access blocked. Python, Java, C++, and Go can be edited and downloaded; running them needs a code execution service. Drafts stay in this browser.</p>
   <script src="./code.js" defer></script>
 </body>
 </html>
+

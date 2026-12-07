@@ -15,10 +15,14 @@ function makeElement(properties = {}) {
     textContent: properties.textContent || "",
     disabled: false,
     addEventListener: (name, handler) => { handlers[name] = handler; },
-    dispatch: async (name) => handlers[name]?.(),
-    click: () => {},
+    dispatch: async (name, ...args) => handlers[name]?.(...args),
+    click: () => handlers.click?.(),
     focus: () => {},
-    select: () => {}
+    select: () => {},
+    setRangeText(text, start, end) {
+      this.value = this.value.slice(0, start) + text + this.value.slice(end);
+      this.selectionStart = this.selectionEnd = start + text.length;
+    }
   };
 }
 
@@ -28,15 +32,21 @@ function runCodePage() {
     source: makeElement(),
     output: makeElement(),
     status: makeElement(),
+    statusBar: makeElement({ dataset: {} }),
     fileName: makeElement(),
     editorHint: makeElement(),
     previewHint: makeElement(),
+    lineNumbers: makeElement(),
+    previewEmpty: makeElement({ hidden: false }),
     run: makeElement(),
+    reset: makeElement(),
     copy: makeElement(),
     download: makeElement()
   };
+  elements.output.contentWindow = {};
   let downloadedName = null;
   const storage = new Map();
+  const windowEvents = {};
   const document = {
     getElementById: (id) => elements[id],
     createElement: () => {
@@ -64,13 +74,14 @@ function runCodePage() {
       setItem: (key, value) => storage.set(key, value)
     },
     DOMParser: DOMParserMock,
+    window: { confirm: () => true, addEventListener: (name, handler) => { windowEvents[name] = handler; } },
     Blob,
     URL: { createObjectURL: () => "blob:test", revokeObjectURL() {} },
     navigator: { clipboard: { writeText: async () => {} } },
     setTimeout
   });
   vm.runInContext(sourceCode, context, { filename: "code.js" });
-  return { elements, get downloadedName() { return downloadedName; } };
+  return { elements, windowEvents, get downloadedName() { return downloadedName; } };
 }
 
 test("Han Code lists seven languages and isolates the preview", () => {
@@ -85,7 +96,12 @@ test("desktop routes and startup settings open Han Code", () => {
   assert.match(desktop, /id="codeAppFrame"/);
   assert.match(desktop, /data-app-tab="code"/);
   assert.match(desktop, /code:'\.\/code\.html'/);
-  assert.match(desktop, /app==='code'\)openStandaloneApp\(app\)/);
+  assert.match(desktop, /app==='store'\|\|app==='admin'\|\|app==='code'\|\|app==='write'\|\|app==='research'\|\|app==='files'\)\{openStandaloneApp\(app\);return\}/);
+  for (const app of ["write", "research", "files"]) {
+    assert.match(desktop, new RegExp("data-app-tab=\\\"" + app + "\\\""));
+    assert.match(desktop, new RegExp(app + ":document.getElementById\\('" + app + "AppFrame'\\)"));
+    assert.match(desktop, new RegExp(app + ":'\\.\\/" + app + "\\.html'"));
+  }
   const inlineScripts = [...desktop.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);
   assert.ok(inlineScripts.length > 0, "expected the desktop controller script");
   inlineScripts.forEach((script) => new vm.Script(script));
@@ -108,7 +124,36 @@ test("JavaScript preview adds a restrictive policy and renders in the sandbox", 
   assert.match(app.elements.output.srcdoc, /Content-Security-Policy/);
   assert.match(app.elements.output.srcdoc, /connect-src \'none\'/);
   assert.match(app.elements.output.srcdoc, /document.body.textContent = "Hello"/);
-  assert.match(app.elements.status.textContent, /sandbox/);
+  assert.match(app.elements.output.srcdoc, /window\.onerror=[\s\S]*?\};<\/script>/);
+  assert.match(app.elements.output.srcdoc, /document\.body\.textContent = "Hello";<\/script>/);
+  assert.match(app.elements.status.textContent, /Preview updated/);
+  assert.equal(app.elements.output.hidden, false);
+  assert.equal(app.elements.previewEmpty.hidden, true);
+});
+
+test("Han Code inserts indentation, tracks lines, and reports sandbox errors", async () => {
+  const app = runCodePage();
+  const source = app.elements.source;
+  source.value = "first\nsecond";
+  source.selectionStart = source.selectionEnd = 5;
+  await source.dispatch("keydown", { key: "Tab", preventDefault() {} });
+  assert.equal(source.value, "first    \nsecond");
+  assert.equal(app.elements.lineNumbers.textContent, "1\n2");
+  app.windowEvents.message({
+    source: app.elements.output.contentWindow,
+    data: { type: "han-code-error", line: 3, message: "Unexpected token" }
+  });
+  assert.match(app.elements.status.textContent, /line 3: Unexpected token/);
+  assert.equal(app.elements.statusBar.dataset.state, "error");
+});
+
+test("Han Code shows its starter example again after reset", async () => {
+  const app = runCodePage();
+  app.elements.source.value = "changed";
+  await app.elements.source.dispatch("input");
+  await app.elements.reset.dispatch("click");
+  assert.match(app.elements.source.value, /Hello from Han Code/);
+  assert.equal(app.elements.statusBar.dataset.state, "saved");
 });
 
 test("Python remains editable, is not run in-browser, and downloads as a .py file", async () => {
@@ -116,7 +161,7 @@ test("Python remains editable, is not run in-browser, and downloads as a .py fil
   app.elements.language.value = "python";
   await app.elements.language.dispatch("change");
   assert.equal(app.elements.run.disabled, true);
-  assert.match(app.elements.status.textContent, /runtime or a code execution API/);
+  assert.match(app.elements.status.textContent, /code execution service/);
   await app.elements.download.dispatch("click");
   assert.equal(app.downloadedName, "main.py");
 });
@@ -131,3 +176,4 @@ test("HTML preview keeps inline styles and removes remote scripts", async () => 
   assert.match(app.elements.output.srcdoc, /<h1>Hi<\/h1>/);
   assert.doesNotMatch(app.elements.output.srcdoc, /bad\.example/);
 });
+
