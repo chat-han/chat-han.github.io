@@ -91,6 +91,16 @@ test("desktop routes and startup settings open Han Code", () => {
   inlineScripts.forEach((script) => new vm.Script(script));
 });
 
+test("desktop hides inactive app iframes after the shared iframe rule", () => {
+  const desktop = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const sharedRule = desktop.indexOf(".ai-window-body iframe{display:block");
+  const appRule = desktop.indexOf(".app-window .ai-window-body iframe{display:none", sharedRule);
+  const activeRule = desktop.indexOf(".app-window .ai-window-body iframe.active{display:block}", appRule);
+  assert.ok(sharedRule >= 0, "expected the shared iframe style");
+  assert.ok(appRule > sharedRule, "app iframe visibility must override the shared style");
+  assert.ok(activeRule > appRule, "the selected app frame must remain visible");
+});
+
 test("JavaScript preview adds a restrictive policy and renders in the sandbox", async () => {
   const app = runCodePage();
   app.elements.source.value = 'document.body.textContent = "Hello";';
