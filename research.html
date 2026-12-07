@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101010">
+  <title>Han Research</title>
+  <style>
+    :root{color-scheme:dark;font:14px system-ui,sans-serif;background:#101012;color:#f3f3f5;--line:#303034;--muted:#a3a3ad}
+    *{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:radial-gradient(ellipse at 20% -15%,#202630 0,transparent 45%),#101012}
+    header{display:flex;align-items:center;gap:9px;min-height:54px;padding:9px 14px;border-bottom:1px solid var(--line);background:#151518}.brand{font-weight:800;margin-right:auto}.button,select{min-height:35px;padding:7px 11px;border:1px solid #414147;border-radius:9px;background:#222226;color:#eee;font:inherit}.button{cursor:pointer}.button:hover{background:#303036}
+    main{width:min(1000px,100%);margin:0 auto;padding:20px clamp(14px,3vw,28px);flex:1;display:grid;grid-template-columns:minmax(0,.8fr) minmax(280px,1.2fr);gap:14px;min-height:0}.card{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;padding:15px;border:1px solid var(--line);border-radius:13px;background:#151518}.card h2{margin:0;font-size:13px}.field{width:100%;min-height:39px;padding:9px 11px;border:1px solid #414147;border-radius:9px;background:#0d0d10;color:#eee;font:inherit}.question{min-height:70px;resize:vertical}.notes{flex:1;min-height:200px;resize:none;line-height:1.65}.sources{display:flex;flex-direction:column;gap:8px;overflow:auto}.source-item{display:flex;gap:7px;align-items:center;padding:8px 9px;border:1px solid #303034;border-radius:9px;background:#1d1d21;font-size:11px}.source-item a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d2d2da}.source-item button{flex:none;border:0;background:transparent;color:#aaa;cursor:pointer}.status{padding:8px 14px;border-top:1px solid #27272b;color:#a4a4ad;font-size:11px}
+    @media(max-width:680px){header{flex-wrap:wrap}.brand{width:100%}main{grid-template-columns:1fr;grid-template-rows:minmax(170px,.8fr) minmax(220px,1.2fr);overflow:auto}.card{min-height:0}.notes{min-height:140px}}
+  </style>
+</head>
+<body>
+  <header><strong class="brand">Han Research</strong><select id="projects" aria-label="Research projects"></select><button class="button" id="newProject" type="button">New project</button><button class="button" id="download" type="button">Download notes</button></header>
+  <main>
+    <section class="card"><h2>Research question</h2><input class="field" id="title" maxlength="160" placeholder="Project title" aria-label="Project title"><textarea class="field question" id="question" placeholder="What are you trying to find out?" aria-label="Research question"></textarea><h2>Sources</h2><form id="sourceForm" style="display:flex;gap:7px"><input class="field" id="sourceUrl" type="url" placeholder="https://…" aria-label="Source URL" required><button class="button" type="submit">Add</button></form><div class="sources" id="sources"></div></section>
+    <section class="card"><h2>Notes</h2><textarea class="field notes" id="notes" placeholder="Record useful facts, quotes, and what each source supports…" aria-label="Research notes"></textarea></section>
+  </main>
+  <div class="status" id="status" role="status" aria-live="polite">Research notes stay in this browser.</div>
+  <script src="./han-storage.js"></script><script src="./research.js" defer></script>
+</body>
+</html>
+

@@ -33,7 +33,7 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
 .dock-wrap{position:fixed;z-index:18;left:50%;bottom:13px;transform:translateX(-50%);max-width:calc(100vw - 20px);padding:7px 9px;border:1px solid rgba(255,255,255,.24);border-radius:19px;background:rgba(30,31,39,.48);backdrop-filter:blur(30px) saturate(160%);box-shadow:0 10px 35px #0006}
 .dock{display:flex;align-items:flex-end;gap:8px}.dock-button{position:relative;width:51px;height:51px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08));box-shadow:0 4px 12px #0004;display:grid;place-items:center;transition:transform .15s,margin .15s;padding:0}.dock-button:hover{transform:translateY(-9px) scale(1.08);margin:0 3px}.dock-button img{width:29px;height:29px;object-fit:contain}.dock-letter{font:800 20px Manrope}.dock-separator{height:38px;width:1px;background:#ffffff38;margin:0 3px 3px}.dock-button:after{content:attr(data-label);position:absolute;bottom:60px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(20,20,25,.85);border:1px solid #ffffff22;border-radius:6px;padding:5px 8px;font-size:10px;opacity:0;pointer-events:none}.dock-button:hover:after{opacity:1}
 .toast{position:fixed;z-index:30;left:50%;bottom:91px;transform:translate(-50%,12px);padding:10px 14px;border-radius:10px;background:rgba(20,21,28,.9);border:1px solid #ffffff2b;backdrop-filter:blur(20px);font-size:12px;color:#f4f4f6;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:600px){.system-status{gap:6px}.system-detail{font-size:9px}.menu-right{gap:7px}.menubar{padding:0 11px}.menu-left{gap:10px}.menu-item.hide-mobile{display:none}.menu-right{gap:8px;font-size:11px}.desktop{padding:18px 12px;gap:13px}.desktop-icon{width:75px}.icon-art{width:46px;height:46px}.dock{gap:5px}.dock-button{width:45px;height:45px;border-radius:12px}.dock-button img{width:26px;height:26px}.dock-wrap{bottom:9px}.window{top:47%;height:min(500px,calc(100vh - 125px))}}
+@media(max-width:600px){.system-status{gap:6px}.system-detail{font-size:9px}.system-detail#systemTimezone{display:none}.system-detail#systemBattery{max-width:68px;overflow:hidden;text-overflow:ellipsis}.system-time{font-size:11px}.menu-right{gap:7px}.menubar{padding:0 11px}.menu-left{gap:10px}.menu-item.hide-mobile{display:none}.menu-right{gap:8px;font-size:11px}.desktop{padding:18px 12px;gap:13px}.desktop-icon{width:75px}.icon-art{width:46px;height:46px}.dock{gap:5px}.dock-button{width:45px;height:45px;border-radius:12px}.dock-button img{width:26px;height:26px}.dock-wrap{bottom:9px}.window{top:47%;height:min(500px,calc(100vh - 125px))}}
 
 .ai-window{position:fixed;z-index:14;left:50%;top:49%;transform:translate(-50%,-50%);width:min(920px,calc(100vw - 80px));height:min(720px,calc(100dvh - 150px));min-width:340px;min-height:250px;border:1px solid rgba(255,255,255,.25);border-radius:15px;background:rgba(19,20,26,.94);backdrop-filter:blur(28px);box-shadow:0 28px 100px #000a;overflow:hidden;display:none;flex-direction:column}
 .ai-window.open{display:flex;animation:aiAppear .18s ease-out}
@@ -41,6 +41,8 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
 .ai-titlebar{height:42px;flex:none;display:flex;align-items:center;gap:13px;padding:0 13px;background:rgba(255,255,255,.055);border-bottom:1px solid #ffffff1c;cursor:grab;user-select:none}
 .ai-titlebar:active{cursor:grabbing}
 .ai-tabs{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.app-window .ai-tabs{overflow-x:auto;scrollbar-width:thin}
+.app-window .ai-tab{flex:none}
 .ai-tab{height:29px;display:flex;align-items:center;gap:8px;padding:0 11px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff12;color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
 .ai-tab img{width:15px;height:15px;object-fit:contain}
 .ai-tab-add{width:27px;height:27px;border:0;border-radius:7px;background:transparent;color:#aaa;font-size:18px}
@@ -99,7 +101,7 @@ body.ai-fullscreen .dock-reveal-strip{display:block;position:fixed;z-index:17;le
 .settings-window .ai-titlebar{cursor:default;flex:none}.settings-window .ai-window-body{flex:1;min-height:0;min-width:0;overflow:hidden}
 @media(max-width:600px){.settings-window{left:7px;top:43px;transform:none;width:calc(100vw - 14px);height:calc(100dvh - 86px);min-width:0;min-height:220px}.settings-window.fullscreen{left:0;top:0;width:100vw;height:100dvh}}
 </style>
-<script src="./desktop-status.js?v=20261206" defer></script>
+<script src="./desktop-status.js?v=20261207" defer></script>
 </head>
 <body>
 <div class="wallpaper"></div>
@@ -110,6 +112,20 @@ body.ai-fullscreen .dock-reveal-strip{display:block;position:fixed;z-index:17;le
   </div>
   <div class="menu-right"><a href="./settings.html" aria-label="Settings">⚙</a><div class="system-status" aria-label="Laptop status"><span class="system-detail" id="systemTimezone"></span><span class="system-detail" id="systemBattery" hidden></span><span class="system-time" id="dateTime">Loading local time…</span></div></div>
 </header>
+<script>
+(() => {
+  const time = document.getElementById("dateTime");
+  const timezone = document.getElementById("systemTimezone");
+  const update = () => {
+    const now = new Date();
+    if (time) time.textContent = now.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    if (timezone) timezone.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "Local time";
+  };
+  update();
+  window.setInterval(update, 15000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) update(); });
+})();
+</script>
 <main class="desktop" aria-label="Desktop apps">
   <button class="desktop-icon" data-app="ai"><span class="icon-art"><img src="./assets/han-emblem.svg" alt=""></span><span>Han AI</span></button>
   <button class="desktop-icon" data-app="write"><span class="icon-art">W</span><span>Han Write</span></button>
@@ -137,7 +153,7 @@ body.ai-fullscreen .dock-reveal-strip{display:block;position:fixed;z-index:17;le
 </section>
 <section class="settings-window" id="accountWindow" aria-label="Han Account window" aria-hidden="true">
 <div class="ai-titlebar"><div class="traffic"><button type="button" aria-label="Close Account" id="accountClose" style="background:#ff6058"></button><button type="button" aria-label="Minimize Account" id="accountMinimize" style="background:#ffbd2e"></button><button type="button" aria-label="Fullscreen Account" id="accountMaximize" style="background:#28c840"></button></div><div class="ai-tabs"><div class="ai-tab">Account</div></div></div>
-<div class="ai-window-body"><iframe id="accountFrame" title="Han Account" src="./account.html?embed=1"></iframe></div></section><section class="app-window" id="appWindow" aria-label="Han app" aria-hidden="true"><div class="ai-titlebar"><div class="traffic"><button type="button" id="appClose" aria-label="Close app" style="background:#ff6058"></button><button type="button" id="appMinimize" aria-label="Minimize app" style="background:#ffbd2e"></button><button type="button" id="appMaximize" aria-label="Fullscreen app" style="background:#28c840"></button></div><div class="ai-tabs"><button class="ai-tab app-tab active" type="button" data-app-tab="store">Han Store</button><button class="ai-tab app-tab" type="button" data-app-tab="admin">Han Admin</button><button class="ai-tab app-tab" type="button" data-app-tab="code">Han Code</button></div></div><div class="ai-window-body"><iframe class="app-frame active" id="storeAppFrame" title="Han Store"></iframe><iframe class="app-frame" id="adminAppFrame" title="Han Admin"></iframe><iframe class="app-frame" id="codeAppFrame" title="Han Code" allow="clipboard-read; clipboard-write"></iframe></div></section><div class="dock-reveal-strip" aria-hidden="true"></div>
+<div class="ai-window-body"><iframe id="accountFrame" title="Han Account" src="./account.html?embed=1"></iframe></div></section><section class="app-window" id="appWindow" aria-label="Han app" aria-hidden="true"><div class="ai-titlebar"><div class="traffic"><button type="button" id="appClose" aria-label="Close app" style="background:#ff6058"></button><button type="button" id="appMinimize" aria-label="Minimize app" style="background:#ffbd2e"></button><button type="button" id="appMaximize" aria-label="Fullscreen app" style="background:#28c840"></button></div><div class="ai-tabs"><button class="ai-tab app-tab active" type="button" data-app-tab="store">Han Store</button><button class="ai-tab app-tab" type="button" data-app-tab="admin">Han Admin</button><button class="ai-tab app-tab" type="button" data-app-tab="code">Han Code</button><button class="ai-tab app-tab" type="button" data-app-tab="write">Han Write</button><button class="ai-tab app-tab" type="button" data-app-tab="research">Han Research</button><button class="ai-tab app-tab" type="button" data-app-tab="files">Han Files</button></div></div><div class="ai-window-body"><iframe class="app-frame active" id="storeAppFrame" title="Han Store"></iframe><iframe class="app-frame" id="adminAppFrame" title="Han Admin"></iframe><iframe class="app-frame" id="codeAppFrame" title="Han Code" allow="clipboard-read; clipboard-write"></iframe><iframe class="app-frame" id="writeAppFrame" title="Han Write"></iframe><iframe class="app-frame" id="researchAppFrame" title="Han Research"></iframe><iframe class="app-frame" id="filesAppFrame" title="Han Files"></iframe></div></section><div class="dock-reveal-strip" aria-hidden="true"></div>
 <div class="dock-wrap" aria-label="App dock"><nav class="dock">
   <button class="dock-button" data-app="ai" data-label="Han AI"><img src="./assets/han-emblem.svg" alt="Han AI"></button>
   <button class="dock-button" data-app="write" data-label="Han Write"><span class="dock-letter">W</span></button>
@@ -159,8 +175,8 @@ const settingsWindow=document.getElementById('settingsWindow');
 const settingsDockButton=document.querySelector('.dock-button[data-app="settings"]');
 const accountWindow=document.getElementById('accountWindow');
 const accountDockButton=document.querySelector('.dock-button[data-app="account"]');
-const appWindow=document.getElementById('appWindow');const appWindowFrames={store:document.getElementById('storeAppFrame'),admin:document.getElementById('adminAppFrame'),code:document.getElementById('codeAppFrame')};const appDockButtons={store:document.querySelector('.dock-button[data-app="store"]'),admin:document.querySelector('.dock-button[data-app="admin"]'),code:document.querySelector('.dock-button[data-app="code"]')};let appFullscreen=false;
-function openStandaloneApp(app){const map={store:'./store.html',admin:'./han-admin.html',code:'./code.html'};const frame=appWindowFrames[app];if(!frame||!map[app])return;if(frame.dataset.src!==map[app]){frame.src=map[app];frame.dataset.src=map[app]}Object.entries(appWindowFrames).forEach(([name,item])=>{item.classList.toggle('active',name===app);document.querySelector('[data-app-tab=\"'+name+'\"]').classList.toggle('active',name===app)});appWindow.classList.add('open');appWindow.classList.remove('fullscreen');appWindow.setAttribute('aria-hidden','false');appDockButtons[app]?.classList.add('running');appWindow.style.zIndex='19'}
+const appWindow=document.getElementById('appWindow');const appWindowFrames={store:document.getElementById('storeAppFrame'),admin:document.getElementById('adminAppFrame'),code:document.getElementById('codeAppFrame'),write:document.getElementById('writeAppFrame'),research:document.getElementById('researchAppFrame'),files:document.getElementById('filesAppFrame')};const appDockButtons={store:document.querySelector('.dock-button[data-app="store"]'),admin:document.querySelector('.dock-button[data-app="admin"]'),code:document.querySelector('.dock-button[data-app="code"]'),write:document.querySelector('.dock-button[data-app="write"]'),research:document.querySelector('.dock-button[data-app="research"]'),files:document.querySelector('.dock-button[data-app="files"]')};let appFullscreen=false;
+function openStandaloneApp(app,id=null){const map={store:'./store.html',admin:'./han-admin.html',code:'./code.html',write:'./write.html',research:'./research.html',files:'./files.html'};const frame=appWindowFrames[app];if(!frame||!map[app])return;const src=map[app]+(id?'?id='+encodeURIComponent(id):'');if(frame.dataset.src!==src){frame.src=src;frame.dataset.src=src}Object.entries(appWindowFrames).forEach(([name,item])=>{item.classList.toggle('active',name===app);document.querySelector('[data-app-tab="'+name+'"]').classList.toggle('active',name===app)});appWindow.classList.add('open');appWindow.classList.remove('fullscreen');appWindow.setAttribute('aria-hidden','false');appDockButtons[app]?.classList.add('running');appWindow.style.zIndex='19'}
 document.querySelectorAll('[data-app-tab]').forEach(button=>button.addEventListener('click',()=>openStandaloneApp(button.dataset.appTab)));
 function closeStandaloneApp(){appWindow.classList.remove('open','fullscreen');appWindow.setAttribute('aria-hidden','true');Object.values(appDockButtons).forEach(b=>b?.classList.remove('running'))}
 document.getElementById('appClose').addEventListener('click',closeStandaloneApp);document.getElementById('appMinimize').addEventListener('click',()=>appWindow.classList.remove('open'));document.getElementById('appMaximize').addEventListener('click',()=>appWindow.classList.toggle('fullscreen'));
@@ -179,11 +195,11 @@ applyDesktopPreferences();
 function renderDock(pinned){document.querySelectorAll('.dock-button[data-app]').forEach(el=>{el.style.display=pinned.includes(el.dataset.app)?'grid':'none'})}
 function applyDesktopPositions(positions){document.querySelectorAll('.desktop-icon[data-app]').forEach(el=>{const p=positions[el.dataset.app];if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)){el.style.position='fixed';el.style.left=Math.max(0,Math.min(window.innerWidth-100,p.x))+'px';el.style.top=Math.max(42,Math.min(window.innerHeight-130,p.y))+'px';el.style.margin=0}else{el.style.position='';el.style.left='';el.style.top='';el.style.margin=''}})}
 let desktopPrefsLoad=null,desktopPreferencesUser=null,desktopStartupLaunchedFor=null;
-function launchStartupApps(apps){for(const app of apps){if(app==='ai')openHanAI();else if(app==='welcome')welcomeWindow.classList.add('open');else if(app==='settings')openSettings();else if(app==='account')openAccount();else if(app==='store'||app==='admin'||app==='code')openStandaloneApp(app)}}
+function launchStartupApps(apps){for(const app of apps){if(app==='ai')openHanAI();else if(app==='welcome')welcomeWindow.classList.add('open');else if(app==='settings')openSettings();else if(app==='account')openAccount();else if(app==='store'||app==='admin'||app==='code'||app==='write'||app==='research'||app==='files')openStandaloneApp(app)}}
 async function loadAccountDesktopPreferences(){if(desktopPrefsLoad)return desktopPrefsLoad;desktopPrefsLoad=(async()=>{for(let n=0;n<30&&!window.rangersSupabase;n++)await new Promise(r=>setTimeout(r,150));const client=window.rangersSupabase;if(!client)return;const {data:{session},error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;if(!session){desktopPreferencesUser=null;desktopStartupLaunchedFor=null;applyDesktopPreferences({});return}const userId=session.user.id;const {data,error}=await client.from('han_desktop_preferences').select('*').eq('user_id',userId).maybeSingle();if(error)throw error;desktopPreferencesUser=userId;applyDesktopPreferences(data||{});if(desktopStartupLaunchedFor!==userId){desktopStartupLaunchedFor=userId;launchStartupApps(Array.isArray(data?.startup_apps)?data.startup_apps:[])}})().catch(error=>console.warn('Han desktop preferences could not be loaded:',error)).finally(()=>{desktopPrefsLoad=null});return desktopPrefsLoad}
 loadAccountDesktopPreferences();
 window.addEventListener('rangers-auth-state',loadAccountDesktopPreferences);
-window.addEventListener('message',event=>{if(event.origin===location.origin&&event.data?.type==='han-desktop-preferences')loadAccountDesktopPreferences()});
+window.addEventListener('message',event=>{if(event.origin!==location.origin)return;if(event.data?.type==='han-desktop-preferences')loadAccountDesktopPreferences();else if(event.data?.type==='han-open-app'&&['write','research','files'].includes(event.data.app))openStandaloneApp(event.data.app,event.data.id||null)});
 document.querySelectorAll('.desktop-icon[data-app]').forEach(el=>{el.addEventListener('pointerdown',event=>{if(event.button!==0)return;const startX=event.clientX,startY=event.clientY,rect=el.getBoundingClientRect();let moved=false;const move=e=>{if(Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY)>5)moved=true;if(moved){el.style.position='fixed';el.style.left=Math.max(0,rect.left+e.clientX-startX)+'px';el.style.top=Math.max(40,rect.top+e.clientY-startY)+'px';el.style.margin=0}};const up=async()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);if(moved){el.dataset.dragged='1';const client=window.rangersSupabase;if(!client)return;const {data,error}=await client.auth.getSession();if(error||!data.session){notify('Sign in to sync desktop icon positions.');return}const {data:row,error:readError}=await client.from('han_desktop_preferences').select('desktop_positions').eq('user_id',data.session.user.id).maybeSingle();if(readError){notify('Could not load saved desktop positions.');return}const positions=row?.desktop_positions||{};positions[el.dataset.app]={x:parseFloat(el.style.left),y:parseFloat(el.style.top)};const {error:saveError}=await client.from('han_desktop_preferences').upsert({user_id:data.session.user.id,desktop_positions:positions},{onConflict:'user_id'});if(saveError)notify('Could not sync desktop icon positions.')}};window.addEventListener('pointermove',move);window.addEventListener('pointerup',up,{once:true})})});
 
 function openHanAI(){
@@ -202,7 +218,7 @@ function closeHanAI(){
 }
 function openApp(app){
  if(app==='ai'){openHanAI();return}
- if(app==='settings'){openSettings();return}if(app==='account'){openAccount();return}if(app==='store'||app==='admin'||app==='code'){openStandaloneApp(app);return}
+ if(app==='settings'){openSettings();return}if(app==='account'){openAccount();return}if(app==='store'||app==='admin'||app==='code'||app==='write'||app==='research'||app==='files'){openStandaloneApp(app);return}
  const names={write:'Han Write',research:'Han Research',files:'Han Files'};
  notify(names[app]+' is coming soon.');
 }
@@ -281,3 +297,4 @@ if(localStorage.getItem('han_desktop_startup')==='ai')openHanAI();
 </script>
 </body>
 </html>
+

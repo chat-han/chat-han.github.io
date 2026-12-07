@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101010">
+  <title>Han Files</title>
+  <style>
+    :root{color-scheme:dark;font:14px system-ui,sans-serif;background:#101012;color:#f3f3f5;--line:#303034;--muted:#a3a3ad}
+    *{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:radial-gradient(ellipse at 20% -15%,#1d2930 0,transparent 45%),#101012}
+    header{display:flex;align-items:center;gap:9px;min-height:54px;padding:9px 14px;border-bottom:1px solid var(--line);background:#151518}.brand{font-weight:800;margin-right:auto}.button{min-height:35px;padding:7px 11px;border:1px solid #414147;border-radius:9px;background:#222226;color:#eee;font:inherit;cursor:pointer}.button:hover{background:#303036}.button.primary{background:#eee;color:#111;font-weight:700}.button:disabled{opacity:.5;cursor:not-allowed}
+    main{width:min(1000px,100%);margin:0 auto;padding:18px clamp(12px,3vw,26px);flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.search{flex:1;min-width:180px;background:#0c0c0e;color:#eee;border:1px solid #414147;border-radius:9px;padding:9px 11px;font:inherit}.files{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}.file-row{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid #303034;border-radius:10px;background:#18181b}.file-icon{width:34px;height:34px;display:grid;place-items:center;border:1px solid #414147;border-radius:9px;background:#222226;color:#ddd;font:700 10px ui-monospace,monospace}.file-info{min-width:0;flex:1}.file-info strong,.file-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-info small{margin-top:3px;color:var(--muted);font-size:10px}.file-actions{display:flex;gap:5px}.file-actions button{border:1px solid #414147;border-radius:8px;background:#222226;color:#eee;padding:6px 8px;font:inherit;font-size:10px;cursor:pointer}.empty{margin:auto;text-align:center;color:#999;padding:28px}.empty strong{display:block;color:#eee;margin-bottom:5px}.usage,.status{color:#aaa;font-size:11px}.status{min-height:18px}.storage{padding:12px;border:1px solid #303034;border-radius:10px;background:#151518}.storage p{margin:0 0 5px}.drive{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.drive input{flex:1;min-width:210px;background:#0c0c0e;color:#eee;border:1px solid #414147;border-radius:8px;padding:8px 10px;font:inherit}.drive-note{color:#9a9aa2;font-size:10px;line-height:1.5;margin:8px 0 0}.hidden{display:none!important}#backupFile{display:none}
+    @media(max-width:600px){header{flex-wrap:wrap}.brand{width:100%}.file-row{align-items:flex-start}.file-actions{flex-wrap:wrap;justify-content:flex-end}.file-actions button{padding:6px}}
+  </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="./drive-config.js" defer></script>
+</head>
+<body>
+  <header><strong class="brand">Han Files</strong><button class="button" id="newFile" type="button">New file</button><button class="button" id="uploadFile" type="button">Import text file</button><input id="filePicker" type="file" accept=".txt,.md,.json,.html,.css,.js,.py,.java,.cpp,.go,text/*"><button class="button primary" id="downloadBackup" type="button">Download backup</button></header>
+  <main>
+    <div class="toolbar"><input class="search" id="search" type="search" placeholder="Find a file…" aria-label="Find a file"><button class="button" id="restoreBackup" type="button">Restore backup</button><input id="backupFile" type="file" accept=".json,application/json"></div>
+    <section class="files" id="files" aria-live="polite"><div class="empty">Loading your local files…</div></section>
+    <section class="storage" aria-label="Browser storage">
+      <p><strong>Browser storage</strong> <span class="usage" id="usage">Checking available space…</span></p>
+      <div class="drive"><button class="button" id="connectDrive" type="button">Connect Google Drive</button><button class="button" id="backupDrive" type="button" disabled>Back up to Drive</button><button class="button" id="restoreDrive" type="button" disabled>Restore from Drive</button><input id="driveClientId" type="text" autocomplete="off" placeholder="Google OAuth client ID (optional)" aria-label="Google OAuth client ID"><button class="button" id="saveDriveClientId" type="button">Save ID</button></div>
+      <p class="drive-note">Files stay in this browser unless you choose a backup. Google Drive uses your own account space, which has a limit; Han only requests access to backup files you create with it. Ask a parent or guardian to help set up Google Drive access. Your client ID is public app configuration, not a password.</p>
+    </section>
+    <div class="status" id="status" role="status" aria-live="polite">Files stay on this device until you back them up.</div>
+  </main>
+  <script src="./han-storage.js"></script><script src="./files.js" defer></script>
+</body>
+</html>
+

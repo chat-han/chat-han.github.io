@@ -29,9 +29,24 @@ function runStatus(getBattery) {
   return { elements, documentHandlers };
 }
 
-test("desktop status immediately shows local time and time zone", () => {
-  assert.match(page, /desktop-status\.js\?v=/);
-  const { elements } = runStatus();
+test("desktop clock immediately shows device-local date and time", () => {
+  const inline = page.match(/<\/header>\s*<script>([\s\S]*?)<\/script>/);
+  assert.ok(inline, "expected the inline clock fallback after the desktop header");
+  const elements = {
+    dateTime: { textContent: "Loading local time…" },
+    systemTimezone: { textContent: "" }
+  };
+  const context = vm.createContext({
+    Date,
+    Intl,
+    document: {
+      hidden: false,
+      getElementById: (id) => elements[id],
+      addEventListener() {}
+    },
+    window: { setInterval() {} }
+  });
+  vm.runInContext(inline[1], context, { filename: "desktop-clock-inline.js" });
   assert.notEqual(elements.dateTime.textContent, "Loading local time…");
   assert.ok(elements.dateTime.textContent.length > 0);
   assert.ok(elements.systemTimezone.textContent.length > 0);
@@ -58,3 +73,4 @@ test("desktop status shows and refreshes battery percentage", async () => {
   handlers.levelchange();
   assert.equal(elements.systemBattery.textContent, "81% ⚡");
 });
+
