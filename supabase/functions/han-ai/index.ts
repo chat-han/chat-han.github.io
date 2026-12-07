@@ -50,13 +50,18 @@ Deno.serve(async (req) => {
   const authUser = authResult?.data.user || null;
   const service = createClient(url, serviceRole, { auth: { persistSession: false, autoRefreshToken: false } });
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  let profile: any = null, plan = "guest", limit = 30, staff = false;
+  let profile: any = null, plan = "guest", limit = 30, staff = false, driveBackupBonus = false;
   if (authUser) {
     const { data, error } = await service.from("profiles").select("role,han_plan,han_plan_lifetime").eq("id", authUser.id).maybeSingle();
     if (error || !data) return json({ error: "Your Han account profile is not ready. Refresh and try again." }, 503);
     profile = data; staff = ["owner","co_owner","admin"].includes(profile.role);
     plan = staff ? "unlimited" : (profile.han_plan || "free");
-    limit = staff || plan === "unlimited" ? -1 : plan === "max" ? 150 : plan === "pro" ? 50 : 30;
+    const { data: reward, error: rewardError } = await service.from("han_drive_backup_rewards").select("user_id").eq("user_id", authUser.id).maybeSingle();
+    if (rewardError && rewardError.code !== "42P01" && rewardError.code !== "PGRST205") {
+      return json({ error: "Han Drive backup rewards could not be checked. Try again later." }, 503);
+    }
+    driveBackupBonus = !!reward;
+    limit = staff || plan === "unlimited" ? -1 : plan === "max" ? 150 : plan === "pro" ? 50 : driveBackupBonus ? 40 : 30;
   }
   let guestIpHash = "";
   if (isGuest) {
@@ -66,6 +71,36 @@ Deno.serve(async (req) => {
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pepper + ":" + rawIp));
     guestIpHash = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2,"0")).join("");
   }
+  if (req.method === "POST") {
+    const actionBody = await req.clone().json().catch(() => ({}));
+    if (actionBody.action === "claim-drive-backup") {
+      if (!authUser) return json({ error: "Sign in to Han before claiming the Drive backup reward." }, 401);
+      const driveFileId = typeof actionBody.driveFileId === "string" ? actionBody.driveFileId : "";
+      const googleAccessToken = typeof actionBody.googleAccessToken === "string" ? actionBody.googleAccessToken : "";
+      if (driveFileId.length < 5 || driveFileId.length > 256 || googleAccessToken.length < 20 || googleAccessToken.length > 4096) {
+        return json({ error: "The Google Drive backup details are invalid. Upload a Han backup and retry." }, 400);
+      }
+      try {
+        const verification = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(driveFileId) + "?fields=id,name,mimeType,appProperties", {
+          headers: { Authorization: "Bearer " + googleAccessToken }
+        });
+        if (!verification.ok) return json({ error: "Han could not verify that Drive backup. Reconnect Drive and try again." }, 403);
+        const file = await verification.json();
+        if (file.id !== driveFileId || file.mimeType !== "application/json" || !String(file.name || "").startsWith("han-files-backup-") || file.appProperties?.hanBackup !== "true") {
+          return json({ error: "Upload a Han-created backup to Google Drive before claiming this reward." }, 400);
+        }
+        const { data: claimed, error: claimError } = await service.rpc("han_claim_drive_backup_bonus", {
+          p_user_id: authUser.id,
+          p_drive_file_id: driveFileId
+        });
+        if (claimError) return json({ error: "Han could not save the Drive backup reward. Try again later." }, 503);
+        return json({ claimed: claimed === true, bonusLimit: 40, messagesPer24Hours: limit < 0 ? null : (plan === "free" && claimed === true ? 40 : limit), alreadyClaimed: driveBackupBonus });
+      } catch {
+        return json({ error: "Han could not verify the Drive backup. Check your connection and retry." }, 502);
+      }
+    }
+  }
+
   if (req.method === "GET") {
     if (isGuest) {
       const dayStart = new Date(); dayStart.setUTCHours(0,0,0,0);
@@ -80,7 +115,7 @@ Deno.serve(async (req) => {
     const { count, error } = await service.from("rangers_ai_usage").select("id", { count: "exact", head: true }).eq("user_id", authUser!.id).gte("created_at", since);
     if (error) { console.error("AI usage balance lookup failed:", error); return json({ error: "Han usage tracking is not ready. The site owner must run the AI usage SQL migrations." }, 503); }
     const used = count || 0;
-    return json({ used, remaining: limit < 0 ? null : Math.max(0, limit - used), limit: limit < 0 ? null : limit, unlimited: limit < 0, plan, lifetime: !!profile.han_plan_lifetime, window: "rolling-24-hours" });
+    return json({ used, remaining: limit < 0 ? null : Math.max(0, limit - used), limit: limit < 0 ? null : limit, unlimited: limit < 0, plan, lifetime: !!profile.han_plan_lifetime, driveBackupBonus, window: "rolling-24-hours" });
   }
 
   let body: { model?: string; messages?: Array<{ role: string; content: string }> };
@@ -145,3 +180,4 @@ Deno.serve(async (req) => {
     return json({ error: error instanceof Error ? error.message : "Han could not complete the request." }, 502);
   }
 });
+

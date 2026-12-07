@@ -15,11 +15,11 @@ async function refreshDocuments() {
   const documents = (await HanStorage.listDocuments()).filter((item) => item.kind === "write");
   const select = $("documents");
   select.replaceChildren();
-  for (const document of documents) {
+  for (const savedDocument of documents) {
     const option = document.createElement("option");
-    option.value = document.id;
-    option.textContent = document.title;
-    option.selected = document.id === currentId;
+    option.value = savedDocument.id;
+    option.textContent = savedDocument.title;
+    option.selected = savedDocument.id === currentId;
     select.append(option);
   }
 }

@@ -201,6 +201,8 @@ $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.pr
 $("prompt").addEventListener("input",()=>{$("prompt").style.height="auto";$("prompt").style.height=Math.min($("prompt").scrollHeight,170)+"px"});
 $("modelSelect").addEventListener("change",e=>switchModel(e.target.value));
 $("newChat").addEventListener("click",newChat);
+window.addEventListener("storage",event=>{if(event.key==="hanAiCreditsUpdated")refreshCredits()});
 $("openSidebar").addEventListener("click",()=>$("sidebar").classList.add("open"));
 $("closeSidebar").addEventListener("click",()=>$("sidebar").classList.remove("open"));
 renderModelSelect();renderWelcome();renderMessages();renderHistory();$("prompt").placeholder=active().placeholder;
+

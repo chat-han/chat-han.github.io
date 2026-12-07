@@ -33,9 +33,10 @@ Enable GitHub Pages for the `main` branch, root folder, after reviewing and merg
 
 ## Han Write, Research, and Files
 - Write documents, research projects, and imported text files are stored in IndexedDB in the current browser profile. Browser storage is limited and can be cleared by the browser or by clearing site data; it is not unlimited cloud storage.
-- Han Files reports the quota the browser exposes, supports JSON backup download and restore, and offers optional Google Drive backup and restore only after a user chooses those actions.
+- Signed-in users can explicitly back up documents to private Han Cloud. A database trigger enforces a 50 MiB per-account quota and a 10 MiB per-document limit. RLS restricts rows to their owner. If the cap is reached, local copies remain available and Han Files offers Google Drive backup or deletion of old cloud copies.
 - Google Drive uses the connected Google account's own storage quota. To enable the connection, configure a Google OAuth web client ID for the deployed origin, allow the Google Identity Services client, and enter the client ID in Han Files. The app requests the `drive.file` scope and keeps its short-lived access token in memory. Do not put a client secret in the frontend.
-- Drive backups contain the Han documents in that browser profile. Confirmations appear before upload and restore. Newer local files are kept when restoring an older backup.
+- Drive backups contain the Han documents in that browser profile. Confirmations appear before upload and restore. Newer local files are kept when restoring an older backup. A signed-in free account that completes its first verified Han backup receives a permanent increase from 30 to 40 messages per rolling 24 hours. Han verifies only Drive file metadata, not backup contents; simply connecting Drive does not earn the bonus.
+- To enable Han Cloud and the Drive reward, apply supabase/migrations/20261207100000_han_cloud_documents_and_drive_reward.sql to the existing Supabase project, then redeploy the han-ai Edge Function. The migration creates a private 50 MiB per-account cloud quota and a one-time reward record; the Edge Function verifies the uploaded Drive file before granting the limit increase.
 
 ## Checks
 Run the regression checks with Node.js:
