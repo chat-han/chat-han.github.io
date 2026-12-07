@@ -30,7 +30,9 @@ function runStatus(getBattery) {
 }
 
 test("desktop clock immediately shows device-local date and time", () => {
-  const inline = page.match(/<\/header>\s*<script>([\s\S]*?)<\/script>/);
+  assert.match(page, /\.system-status\{position:fixed;right:28px;bottom:22px/);
+  assert.match(page, /id="system-status|class="system-status" aria-label="Laptop status"/);
+  const inline = page.match(/class="system-status"[\s\S]*?<\/div>\s*<script>([\s\S]*?)<\/script>/);
   assert.ok(inline, "expected the inline clock fallback after the desktop header");
   const elements = {
     dateTime: { textContent: "Loading local time…" },

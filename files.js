@@ -3,6 +3,10 @@ const TEXT_EXTENSIONS = new Set(["txt", "md", "json", "html", "css", "js", "py",
 let documents = [];
 let accessToken = null;
 let tokenClient = null;
+let cloudUserId = null;
+const CLOUD_QUOTA_BYTES = 50 * 1024 * 1024;
+const HAN_AI_ENDPOINT = "https://hnhbavlgqbkxbvqdrlgh.supabase.co/functions/v1/han-ai";
+const HAN_PUBLISHABLE_KEY = "sb_publishable_Lb2iv7AJ1bABxADToJ9g4Q_S6CczSYN";
 
 function setStatus(message, error = false) {
   $("status").textContent = message;
@@ -140,12 +144,135 @@ function setDriveConnected(connected) {
   $("backupDrive").disabled = !connected;
   $("restoreDrive").disabled = !connected;
   $("connectDrive").textContent = connected ? "Reconnect Google Drive" : "Connect Google Drive";
+  $("claimDriveBonus").disabled = !connected || !localStorage.getItem("hanPendingDriveBonusFile");
 }
 
 function initializeDrive() {
   const savedClientId = localStorage.getItem("hanDriveClientId") || "";
   $("driveClientId").value = savedClientId;
+  const pending = localStorage.getItem("hanPendingDriveBonusFile");
+  $("claimDriveBonus").hidden = !pending;
+  $("claimDriveBonus").disabled = !pending || !accessToken;
   if (!savedClientId) setStatus("Local files are ready. Google Drive needs an OAuth client ID to connect.");
+}
+
+async function refreshCloudUsage() {
+  const client = window.hanSupabase;
+  if (!client) {
+    $("cloudUsage").textContent = "Han account service is still loading.";
+    return;
+  }
+  const { data, error } = await client.auth.getSession();
+  if (error) {
+    cloudUserId = null;
+    for (const id of ["saveCloud", "restoreCloud", "clearCloud"]) $(id).disabled = true;
+    $("cloudUsage").textContent = "Could not check Han Cloud storage.";
+    return;
+  }
+  cloudUserId = data?.session?.user?.id || null;
+  for (const id of ["saveCloud", "restoreCloud", "clearCloud"]) $(id).disabled = !cloudUserId;
+  if (!cloudUserId) {
+    $("cloudUsage").textContent = "Sign in to use your private 50 MB Han Cloud space.";
+    return;
+  }
+  const result = await client.rpc("han_my_cloud_storage_usage");
+  if (result.error) {
+    $("cloudUsage").textContent = "Run the Han Cloud migration to enable private cloud storage.";
+    return;
+  }
+  const used = Number(result.data || 0);
+  const remaining = Math.max(0, CLOUD_QUOTA_BYTES - used);
+  $("cloudUsage").textContent = HanStorage.formatBytes(used) + " of 50 MB used · " + HanStorage.formatBytes(remaining) + " available.";
+  if (used >= CLOUD_QUOTA_BYTES) {
+    const promptKey = "hanDriveQuotaPrompt:" + cloudUserId;
+    const lastPrompt = Number(localStorage.getItem(promptKey) || 0);
+    if (Date.now() - lastPrompt > 7 * 24 * 60 * 60 * 1000) {
+      localStorage.setItem(promptKey, String(Date.now()));
+      if (window.confirm("Han Cloud has reached its 50 MB limit. Would you like to back up a copy of your browser's Han files to Google Drive? This upload is optional.")) {
+        if (accessToken) await backupToDrive();
+        else setStatus("Connect Google Drive, then choose Back up to Drive to make a copy.");
+      } else setStatus("Han Cloud is full. Your browser files are still available; remove cloud copies to make room.");
+    }
+  } else if (used >= CLOUD_QUOTA_BYTES * 0.9) setStatus("Han Cloud is almost full. You can back up a copy to Google Drive.");
+}
+
+async function syncToHanCloud() {
+  const client = window.hanSupabase;
+  if (!client || !cloudUserId) return setStatus("Sign in to Han before using Han Cloud.", true);
+  const localDocuments = await HanStorage.listDocuments();
+  if (!localDocuments.length) return setStatus("There are no local Han files to back up.");
+  if (!window.confirm("Upload a copy of all Han files in this browser to your private Han Cloud? Your account has a 50 MB limit. Files stay on this device if cloud storage fills up.")) return;
+  setStatus("Saving a copy to your private Han Cloud…");
+  const rows = localDocuments.map((document) => ({ user_id: cloudUserId, document_id: document.id, document }));
+  try {
+    for (let offset = 0; offset < rows.length; offset += 100) {
+      const { error } = await client.from("han_user_documents").upsert(rows.slice(offset, offset + 100), { onConflict: "user_id,document_id" });
+      if (error) throw error;
+    }
+    setStatus("Han files backed up to your private Han Cloud.");
+    await refreshCloudUsage();
+  } catch (error) {
+    await refreshCloudUsage();
+    if (/HAN_CLOUD_ACCOUNT_LIMIT|HAN_CLOUD_FILE_LIMIT/i.test(error.message || "")) {
+      setStatus("Han Cloud has reached its 50 MB limit. Your browser copies are still safe. Back up to Google Drive or remove old cloud copies to make room.", true);
+      if (window.confirm("Han Cloud is full. Back up your local Han files to Google Drive now? You can also remove old Han Cloud copies later.")) {
+        if (accessToken) await backupToDrive();
+        else setStatus("Connect Google Drive first, then choose Back up to Drive.");
+      }
+      return;
+    }
+    setStatus(error.message || "Could not back up to Han Cloud.", true);
+  }
+}
+
+async function restoreFromHanCloud() {
+  const client = window.hanSupabase;
+  if (!client || !cloudUserId) return setStatus("Sign in to Han before restoring Han Cloud files.", true);
+  try {
+    const { data, error } = await client.from("han_user_documents").select("document").eq("user_id", cloudUserId);
+    if (error) throw error;
+    if (!data?.length) return setStatus("No Han Cloud files were found for this account.");
+    const count = await HanStorage.restoreBackup({ app: "Han", version: 1, documents: data.map((row) => row.document) });
+    await refreshFiles();
+    setStatus("Restored " + count + " file" + (count === 1 ? "" : "s") + " from Han Cloud. Newer browser copies were kept.");
+  } catch (error) { setStatus(error.message || "Could not restore Han Cloud files.", true); }
+}
+
+async function clearHanCloud() {
+  const client = window.hanSupabase;
+  if (!client || !cloudUserId) return setStatus("Sign in to Han before removing Han Cloud files.", true);
+  if (!window.confirm("Remove all Han Cloud copies for this account? Files saved in this browser will stay here.")) return;
+  const { error } = await client.from("han_user_documents").delete().eq("user_id", cloudUserId);
+  if (error) return setStatus(error.message || "Could not remove Han Cloud files.", true);
+  await refreshCloudUsage();
+  setStatus("Han Cloud copies removed. Browser files were kept.");
+}
+
+async function claimDriveBackupBonus(fileId) {
+  if (!accessToken) return setStatus("Connect Google Drive before checking the backup reward.", true);
+  const client = window.hanSupabase;
+  if (!client) return setStatus("Han account service is still loading. Try again shortly.", true);
+  const { data } = await client.auth.getSession();
+  if (!data?.session?.access_token) return setStatus("Sign in to Han to claim the Drive backup reward.", true);
+  try {
+    const response = await fetch(HAN_AI_ENDPOINT, {
+      method: "POST",
+      headers: { apikey: HAN_PUBLISHABLE_KEY, Authorization: "Bearer " + data.session.access_token, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "claim-drive-backup", driveFileId: fileId, googleAccessToken: accessToken })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Han could not verify the Drive backup yet.");
+    localStorage.removeItem("hanPendingDriveBonusFile");
+    $("claimDriveBonus").hidden = true;
+    $("claimDriveBonus").disabled = true;
+    localStorage.setItem("hanAiCreditsUpdated", String(Date.now()));
+    setStatus(result.claimed ? "Drive backup verified. Your free Han limit is now 40 messages per 24 hours, permanently." : "Your Drive backup reward was already claimed.");
+  } catch (error) {
+    localStorage.setItem("hanPendingDriveBonusFile", fileId);
+    $("claimDriveBonus").hidden = false;
+    $("claimDriveBonus").disabled = false;
+    setStatus(error.message || "The backup was saved, but Han could not verify the reward. Retry the check when connected.", true);
+  }
 }
 
 function connectDrive() {
@@ -196,7 +323,7 @@ async function driveRequest(url, options = {}) {
 async function backupToDrive() {
   if (!accessToken) return setStatus("Connect Google Drive first.", true);
   if (!documents.length) await refreshFiles();
-  if (!window.confirm("Upload a copy of all Han files in this browser to your Google Drive?")) return;
+  if (!window.confirm("Upload a copy of all Han files in this browser to your Google Drive? Google Drive uses your own account space. After Han verifies this backup, your free Han limit will permanently increase from 30 to 40 messages per 24 hours. Han checks only the backup file's name and type, not its contents.")) return;
   try {
     const backup = HanStorage.makeBackup(await HanStorage.listDocuments());
     const boundary = "han-" + (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
@@ -207,7 +334,9 @@ async function backupToDrive() {
       headers: { "Content-Type": "multipart/related; boundary=" + boundary },
       body
     }).then((response) => response.json());
-    setStatus("Backup saved to your Google Drive as " + result.name + ".");
+    localStorage.setItem("hanPendingDriveBonusFile", result.id);
+    $("claimDriveBonus").hidden = false;
+    await claimDriveBackupBonus(result.id);
   } catch (error) { setStatus(error.message || "Could not back up to Google Drive.", true); }
 }
 
@@ -251,7 +380,15 @@ $("saveDriveClientId").addEventListener("click", () => {
 $("connectDrive").addEventListener("click", connectDrive);
 $("backupDrive").addEventListener("click", backupToDrive);
 $("restoreDrive").addEventListener("click", restoreFromDrive);
+$("saveCloud").addEventListener("click", syncToHanCloud);
+$("restoreCloud").addEventListener("click", restoreFromHanCloud);
+$("clearCloud").addEventListener("click", clearHanCloud);
+$("claimDriveBonus").addEventListener("click", () => {
+  const fileId = localStorage.getItem("hanPendingDriveBonusFile");
+  if (fileId) claimDriveBackupBonus(fileId);
+});
 HanStorage.subscribe(() => refreshFiles().catch(() => {}));
+window.addEventListener("han-auth-state", () => refreshCloudUsage().catch(() => {}));
 
-refreshFiles().then(initializeDrive).catch((error) => setStatus(error.message || "Could not load files.", true));
+refreshFiles().then(() => { initializeDrive(); refreshCloudUsage(); }).catch((error) => setStatus(error.message || "Could not load files.", true));
 

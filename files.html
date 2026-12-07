@@ -18,13 +18,17 @@
   <main>
     <div class="toolbar"><input class="search" id="search" type="search" placeholder="Find a file…" aria-label="Find a file"><button class="button" id="restoreBackup" type="button">Restore backup</button><input id="backupFile" type="file" accept=".json,application/json"></div>
     <section class="files" id="files" aria-live="polite"><div class="empty">Loading your local files…</div></section>
-    <section class="storage" aria-label="Browser storage">
+    <section class="storage" aria-label="Storage options">
       <p><strong>Browser storage</strong> <span class="usage" id="usage">Checking available space…</span></p>
+      <p><strong>Han Cloud</strong> <span class="usage" id="cloudUsage">Sign in to check your private cloud space.</span></p>
+      <div class="drive"><button class="button" id="saveCloud" type="button" disabled>Back up to Han Cloud</button><button class="button" id="restoreCloud" type="button" disabled>Restore from Han Cloud</button><button class="button" id="clearCloud" type="button" disabled>Remove Han Cloud copies</button></div>
       <div class="drive"><button class="button" id="connectDrive" type="button">Connect Google Drive</button><button class="button" id="backupDrive" type="button" disabled>Back up to Drive</button><button class="button" id="restoreDrive" type="button" disabled>Restore from Drive</button><input id="driveClientId" type="text" autocomplete="off" placeholder="Google OAuth client ID (optional)" aria-label="Google OAuth client ID"><button class="button" id="saveDriveClientId" type="button">Save ID</button></div>
-      <p class="drive-note">Files stay in this browser unless you choose a backup. Google Drive uses your own account space, which has a limit; Han only requests access to backup files you create with it. Ask a parent or guardian to help set up Google Drive access. Your client ID is public app configuration, not a password.</p>
+      <button class="button" id="claimDriveBonus" type="button" hidden disabled>Retry Drive bonus check</button>
+      <p class="drive-note">Han Cloud is private to your Han account and has a 50 MB per-account limit, subject to the site’s overall Supabase quota. Han asks before saving this browser’s files to Han Cloud. If it fills up, you can choose a Google Drive backup; that uses your own Drive space. A successful backup raises a signed-in free account’s Han AI limit from 30 to 40 messages per 24 hours. Han checks only the backup file’s name and type, not its contents. For this check, a temporary Google access token is sent securely to Han’s server and is not saved. Drive is optional. Ask a parent or guardian to help set up Google access. The client ID is public app setup, not a password.</p>
     </section>
     <div class="status" id="status" role="status" aria-live="polite">Files stay on this device until you back them up.</div>
   </main>
+  <script type="module" src="./supabase-integration.js"></script>
   <script src="./han-storage.js"></script><script src="./files.js" defer></script>
 </body>
 </html>
