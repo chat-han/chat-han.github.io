@@ -25,3 +25,15 @@ Standalone Han AI website: https://chat-han.github.io
 
 ## GitHub Pages
 Enable GitHub Pages for the `main` branch, root folder, after reviewing and merging the PR.
+
+## Han Code
+- The desktop editor includes JavaScript, HTML, CSS, Python, Java, C++, and Go starters, plus local drafts and source downloads.
+- HTML, CSS, and JavaScript run in a sandboxed preview. Python, Java, C++, and Go can be edited and downloaded; a language execution service is not connected yet.
+- The preview blocks network requests and runs without access to the Han account session.
+
+## Checks
+Run the regression checks with Node.js:
+
+```sh
+node --test tests/*.test.js
+```
