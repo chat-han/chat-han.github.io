@@ -99,6 +99,7 @@ body.ai-fullscreen .dock-reveal-strip{display:block;position:fixed;z-index:17;le
 .settings-window .ai-titlebar{cursor:default;flex:none}.settings-window .ai-window-body{flex:1;min-height:0;min-width:0;overflow:hidden}
 @media(max-width:600px){.settings-window{left:7px;top:43px;transform:none;width:calc(100vw - 14px);height:calc(100dvh - 86px);min-width:0;min-height:220px}.settings-window.fullscreen{left:0;top:0;width:100vw;height:100dvh}}
 </style>
+<script src="./desktop-status.js?v=20261206" defer></script>
 </head>
 <body>
 <div class="wallpaper"></div>
@@ -276,11 +277,6 @@ aiTitlebar.addEventListener('pointermove',event=>{
 });
 aiTitlebar.addEventListener('pointerup',()=>{dragState=null});
 aiTitlebar.addEventListener('pointercancel',()=>{dragState=null});
-const localTimeOptions={weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'};
-function updateClock(){const now=new Date();const time=document.getElementById('dateTime');const zone=document.getElementById('systemTimezone');time.textContent=new Intl.DateTimeFormat(undefined,localTimeOptions).format(now);const resolved=Intl.DateTimeFormat().resolvedOptions();zone.textContent=resolved.timeZone||'';time.title='Using your laptop clock and regional settings'+(resolved.timeZone?' · '+resolved.timeZone:'')}
-updateClock();setInterval(updateClock,15000);
-async function setupBatteryStatus(){const el=document.getElementById('systemBattery');if(!navigator.getBattery)return;try{const battery=await navigator.getBattery();const render=()=>{el.hidden=false;el.textContent=Math.round(battery.level*100)+'%'+(battery.charging?' ⚡':'');el.title=battery.charging?'Laptop battery charging':'Laptop battery level'};render();battery.addEventListener('levelchange',render);battery.addEventListener('chargingchange',render)}catch{el.hidden=true}}
-setupBatteryStatus();
 if(localStorage.getItem('han_desktop_startup')==='ai')openHanAI();
 </script>
 </body>
