@@ -85,8 +85,10 @@ async function saveDocument() {
     currentId = saved.id;
     await refreshDocuments();
     setStatus("Saved on this device.");
+    return saved;
   } catch (error) {
     setStatus(error.message || "Could not save this document.", true);
+    return null;
   }
 }
 
@@ -139,7 +141,8 @@ async function saveCurrentToCloud() {
   if (!client) return setStatus("Han account service is loading. Try again in a moment.", true);
   const { data, error } = await client.auth.getSession();
   if (error || !data?.session?.user) return setStatus("Sign in to your Han account before saving to Han Cloud.", true);
-  await saveDocument();
+  const saved = await saveDocument();
+  if (!saved) return;
   const local = await HanStorage.getDocument(currentId);
   if (!local) return setStatus("Save this document on your device before backing it up.", true);
   if (!window.confirm("Save a private copy of this document to your Han Cloud? Han Cloud has a 50 MB account limit and this copy will count toward it.")) return;
