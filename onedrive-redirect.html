@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signing in to OneDrive…</title></head>
+<body>
+  <p>Finishing secure Microsoft sign-in…</p>
+  <script type="module">
+    import { broadcastResponseToMainFrame } from "https://esm.sh/@azure/msal-browser@5.31.1/redirect-bridge";
+    broadcastResponseToMainFrame().catch(() => {});
+  </script>
+</body>
+</html>
+
