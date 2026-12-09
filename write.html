@@ -1,21 +1,29 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101010">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f6f8">
   <title>Han Write</title>
   <style>
-    :root{color-scheme:dark;font:14px system-ui,sans-serif;background:#101012;color:#f3f3f5;--line:#303034;--muted:#a3a3ad}
-    *{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:radial-gradient(ellipse at 20% -15%,#28232c 0,transparent 45%),#101012}
-    header{display:flex;align-items:center;gap:9px;min-height:54px;padding:9px 14px;border-bottom:1px solid var(--line);background:#151518}.brand{font-weight:800;margin-right:auto}.button,select{min-height:35px;padding:7px 11px;border:1px solid #414147;border-radius:9px;background:#222226;color:#eee;font:inherit}.button{cursor:pointer}.button:hover{background:#303036}.button.primary{background:#eee;color:#111;font-weight:700}
-    main{width:min(920px,100%);margin:0 auto;padding:clamp(18px,4vw,44px) clamp(14px,4vw,36px);flex:1;display:flex;flex-direction:column;min-height:0}.title{width:100%;border:0;outline:0;background:transparent;color:#fff;font:750 clamp(25px,4vw,38px)/1.2 system-ui,sans-serif;letter-spacing:-.035em;padding:5px 0 14px}.title::placeholder{color:#676770}.body{width:100%;flex:1;min-height:220px;resize:none;border:0;outline:0;background:transparent;color:#d8d8dd;font:15px/1.85 Georgia,"Times New Roman",serif;padding:8px 0}.body::placeholder{color:#777780}.status{padding:8px 14px;border-top:1px solid #27272b;color:#a4a4ad;font-size:11px}
-    @media(max-width:600px){header{flex-wrap:wrap}.brand{width:100%}main{padding-top:20px}.body{font-size:14px}}
+    :root{color-scheme:light;font:14px Arial,system-ui,sans-serif;background:#f5f6f8;color:#202124;--line:#dadce0;--muted:#5f6368;--blue:#1a73e8}
+    *{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:#f5f6f8}
+    header{display:flex;align-items:center;gap:10px;min-height:58px;padding:9px 18px;background:#fff;border-bottom:1px solid var(--line)}.brand{font-size:18px;font-weight:600;margin-right:4px}.doc-name{width:min(260px,28vw);border:1px solid transparent;border-radius:5px;padding:7px 8px;font:inherit}.doc-name:hover,.doc-name:focus{border-color:var(--line);outline:0}.top-spacer{flex:1}
+    button,select{font:inherit;color:#3c4043;background:#fff;border:1px solid #dadce0;border-radius:5px;min-height:34px;padding:6px 10px;cursor:pointer}button:hover,select:hover{background:#f8f9fa}button:focus-visible,select:focus-visible,[contenteditable]:focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}.primary{background:#1a73e8;color:#fff;border-color:#1a73e8}.primary:hover{background:#1765cc;color:#fff}.toolbar{display:flex;justify-content:center;align-items:center;gap:6px;min-height:48px;padding:6px 12px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}.toolbar .divider{height:26px;border-left:1px solid var(--line);margin:0 3px}.tool{min-width:34px;padding:5px 8px;font-weight:600}.toolbar select{min-height:32px}.toolbar .wide{min-width:112px}
+    main{flex:1;overflow:auto;padding:28px 16px 56px}.page{width:min(816px,100%);min-height:1056px;margin:0 auto;padding:80px 88px;background:#fff;box-shadow:0 1px 5px #2021242b;border:1px solid #e3e5e8}.editor{min-height:880px;outline:0;font:11pt/1.55 Arial,system-ui,sans-serif;overflow-wrap:anywhere}.editor:empty:before{content:attr(data-placeholder);color:#80868b;pointer-events:none}.editor h1{font-size:24pt}.editor h2{font-size:18pt}.editor h3{font-size:14pt}.editor blockquote{border-left:3px solid #dadce0;margin-left:0;padding-left:16px;color:#5f6368}.editor a{color:#1a73e8}.statusbar{display:flex;gap:14px;align-items:center;justify-content:flex-end;min-height:32px;padding:5px 16px;background:#fff;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.status{margin-right:auto}
+    @media(max-width:700px){header{flex-wrap:wrap;padding:8px 10px}.brand{font-size:16px}.doc-name{flex:1;min-width:140px}.top-spacer{display:none}.toolbar{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}.toolbar select{flex:none}.toolbar .divider{flex:none}.page{padding:34px 24px;min-height:calc(100vh - 220px)}.editor{min-height:60vh}main{padding:12px 8px 30px}}
+    @media print{body{background:#fff}header,.toolbar,.statusbar{display:none!important}main{padding:0;overflow:visible}.page{border:0;box-shadow:none;margin:0;width:auto;min-height:0;padding:0 0.6in}.editor{min-height:0}}
   </style>
 </head>
 <body>
-  <header><strong class="brand">Han Write</strong><select id="documents" aria-label="Saved documents"></select><button class="button" id="newDocument" type="button">New</button><button class="button" id="download" type="button">Download</button></header>
-  <main><input class="title" id="title" maxlength="160" placeholder="Untitled" aria-label="Document title"><textarea class="body" id="body" placeholder="Start writing…" aria-label="Document text"></textarea></main>
-  <div class="status" id="status" role="status" aria-live="polite">Saved privately in this browser.</div>
-  <script src="./han-storage.js"></script><script src="./write.js" defer></script>
+  <header><strong class="brand">Han Write</strong><select id="documents" aria-label="Saved documents"></select><input class="doc-name" id="title" maxlength="160" placeholder="Untitled document" aria-label="Document title"><span class="top-spacer"></span><button id="newDocument" type="button">New</button><button id="saveCloud" type="button" title="Save a copy to your private Han Cloud">Save to Han Cloud</button><button class="primary" id="download" type="button">Download</button></header>
+  <nav class="toolbar" aria-label="Document formatting">
+    <button class="tool" data-command="undo" type="button" title="Undo">↶</button><button class="tool" data-command="redo" type="button" title="Redo">↷</button><span class="divider"></span>
+    <select id="blockFormat" class="wide" aria-label="Text style"><option value="p">Normal text</option><option value="h1">Title</option><option value="h2">Heading 1</option><option value="h3">Heading 2</option><option value="blockquote">Quote</option></select>
+    <span class="divider"></span><button class="tool" data-command="bold" type="button" title="Bold"><b>B</b></button><button class="tool" data-command="italic" type="button" title="Italic"><i>I</i></button><button class="tool" data-command="underline" type="button" title="Underline"><u>U</u></button><button class="tool" data-command="strikeThrough" type="button" title="Strikethrough"><s>S</s></button>
+    <span class="divider"></span><button class="tool" data-command="insertUnorderedList" type="button" title="Bulleted list">• List</button><button class="tool" data-command="insertOrderedList" type="button" title="Numbered list">1. List</button><button id="link" type="button">Link</button><button id="print" type="button">Print</button>
+  </nav>
+  <main><section class="page"><div class="editor" id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Document body" data-placeholder="Start writing"></div></section></main>
+  <footer class="statusbar"><span class="status" id="status" role="status" aria-live="polite">Saved privately in this browser.</span><span id="wordCount">0 words</span></footer>
+  <script src="./han-storage.js"></script><script type="module" src="./supabase-integration.js"></script><script src="./write.js" defer></script>
 </body>
 </html>
 
