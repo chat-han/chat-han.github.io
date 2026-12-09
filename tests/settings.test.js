@@ -12,8 +12,8 @@ function makeHarness({ initialRow = null, insertRace = false, rejectUpsert = fal
   const swatches = ["default", "midnight", "ocean", "sunset", "slate"].map((key) => makeElement({ dataset: { bg: key } }));
   for (const group of ["startupChecks", "pinnedChecks"]) {
     const options = group === "startupChecks"
-      ? ["welcome", "ai", "code", "write", "research", "files", "settings", "account", "store", "admin"]
-      : ["ai", "write", "code", "research", "files", "settings", "account", "store", "admin"];
+      ? ["welcome", "ai", "code", "write", "research", "files", "link", "settings", "account", "store", "admin"]
+      : ["ai", "write", "code", "research", "files", "link", "settings", "account", "store", "admin"];
     const elements = options.map((value) => {
       const element = makeElement({ value, type: "checkbox", checked: false });
       allInputs.push(element);

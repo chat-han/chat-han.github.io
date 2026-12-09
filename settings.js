@@ -5,7 +5,7 @@ const defaults = {
   background_key: "default",
   background_path: null,
   startup_apps: ["welcome"],
-  pinned_apps: ["ai", "write", "code", "research", "files", "settings", "account", "store", "admin"],
+  pinned_apps: ["ai", "write", "code", "research", "files", "link", "settings", "account", "store", "admin"],
   desktop_positions: {}
 };
 let client = null;

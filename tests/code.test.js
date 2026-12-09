@@ -96,7 +96,7 @@ test("desktop routes and startup settings open Han Code", () => {
   assert.match(desktop, /id="codeAppFrame"/);
   assert.match(desktop, /data-app-tab="code"/);
   assert.match(desktop, /code:'\.\/code\.html'/);
-  assert.match(desktop, /app==='store'\|\|app==='admin'\|\|app==='code'\|\|app==='write'\|\|app==='research'\|\|app==='files'\)\{openStandaloneApp\(app\);return\}/);
+  assert.match(desktop, /app==='store'\|\|app==='admin'\|\|app==='code'\|\|app==='write'\|\|app==='research'\|\|app==='files'\|\|app==='link'\)\{openStandaloneApp\(app\);return\}/);
   for (const app of ["write", "research", "files"]) {
     assert.match(desktop, new RegExp("data-app-tab=\\\"" + app + "\\\""));
     assert.match(desktop, new RegExp(app + ":document.getElementById\\('" + app + "AppFrame'\\)"));

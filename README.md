@@ -45,3 +45,8 @@ Run the regression checks with Node.js:
 node --test tests/*.test.js
 ```
 
+
+## Han Link
+- Han Link supports unique usernames, exact-username friend search, accepted-friend direct messages, and private spaces joined by invite code. Messages are text-only and limited to 2,000 characters.
+- Users can block and report people. Han admins can review submitted reports in Han Link.
+- To enable messaging, apply `supabase/migrations/20261209100000_han_link_messaging.sql` to the existing Supabase project. Usernames and messages are private behind authenticated RPCs; email addresses are not exposed.
