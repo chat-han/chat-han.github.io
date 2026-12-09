@@ -10,6 +10,19 @@ function setStatus(message, error = false) {
   $("status").style.color = error ? "#b3261e" : "";
 }
 
+function applyTheme(theme) {
+  const selected = theme === "light" ? "light" : "dark";
+  document.documentElement.dataset.theme = selected;
+  const button = $("themeToggle");
+  button.textContent = selected === "dark" ? "Light mode" : "Dark mode";
+  button.setAttribute("aria-label", "Switch to " + (selected === "dark" ? "light" : "dark") + " mode");
+  try { localStorage.setItem("hanWriteTheme", selected); } catch {}
+}
+
+let preferredTheme = "dark";
+try { preferredTheme = localStorage.getItem("hanWriteTheme") || "dark"; } catch {}
+applyTheme(preferredTheme);
+
 function safeFileName(value) {
   return (value || "untitled").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "untitled";
 }
@@ -157,6 +170,7 @@ async function saveCurrentToCloud() {
 }
 
 $("documents").addEventListener("change", () => loadDocument($("documents").value).catch((error) => setStatus(error.message, true)));
+$("themeToggle").addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
 $("newDocument").addEventListener("click", () => startNewDocument().catch((error) => setStatus(error.message, true)));
 $("title").addEventListener("input", scheduleSave);
 $("editor").addEventListener("input", scheduleSave);
