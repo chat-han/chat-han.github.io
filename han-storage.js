@@ -78,6 +78,7 @@
       kind: ["write", "research", "file"].includes(input.kind) ? input.kind : "file",
       title: String(input.title || "Untitled").trim().slice(0, 160) || "Untitled",
       content,
+      format: input.format === "html" || existing?.format === "html" ? "html" : "text",
       createdAt: existing?.createdAt || input.createdAt || now,
       updatedAt: now
     };
@@ -114,6 +115,7 @@
         kind: ["write", "research", "file"].includes(incoming.kind) ? incoming.kind : "file",
         title: String(incoming.title || "Untitled").trim().slice(0, 160) || "Untitled",
         content,
+        format: incoming.format === "html" ? "html" : "text",
         createdAt: incoming.createdAt || Date.now(),
         updatedAt: Number(incoming.updatedAt || Date.now())
       }));
