@@ -209,6 +209,86 @@ async function clearHanCloud() {
   setStatus("Han Cloud copies removed. Browser files were kept.");
 }
 
+function setOneDriveStatus(message, error = false) {
+  $("oneDriveStatus").textContent = message;
+  $("oneDriveStatus").style.color = error ? "#ffb2ae" : "";
+}
+
+function setOneDriveButtons(connected) {
+  $("connectOneDrive").disabled = !window.HanOneDrive?.isConfigured() || connected;
+  $("backupOneDrive").disabled = !connected;
+  $("restoreOneDrive").disabled = !connected;
+  $("disconnectOneDrive").hidden = !connected;
+}
+
+async function refreshOneDriveStatus() {
+  if (!window.HanOneDrive?.isConfigured()) {
+    setOneDriveButtons(false);
+    setOneDriveStatus("Not configured yet. Han’s owner needs to register the Microsoft app and add its client ID.");
+    return;
+  }
+  try {
+    const account = await window.HanOneDrive.accountStatus();
+    setOneDriveButtons(account.connected);
+    setOneDriveStatus(account.connected ? "Connected as " + account.username + ". Han can use its app folder only." : "Not connected. Your OneDrive stays untouched until you connect and confirm a backup.");
+  } catch {
+    setOneDriveButtons(false);
+    setOneDriveStatus("Could not load Microsoft sign-in. Check your connection and retry.", true);
+  }
+}
+
+async function connectOneDrive() {
+  if (!window.HanOneDrive?.isConfigured()) return refreshOneDriveStatus();
+  $("connectOneDrive").disabled = true;
+  setOneDriveStatus("Opening secure Microsoft sign-in…");
+  try {
+    const account = await window.HanOneDrive.connect();
+    setOneDriveButtons(true);
+    setOneDriveStatus("Connected as " + account.username + ". Han has access only to its own OneDrive app folder.");
+  } catch (error) {
+    await refreshOneDriveStatus();
+    setOneDriveStatus(error.message || "Could not connect OneDrive.", true);
+  }
+}
+
+async function backupToOneDrive() {
+  const items = await HanStorage.listDocuments();
+  if (!items.length) return setOneDriveStatus("There are no Han files in this browser to back up.");
+  if (!window.confirm("Upload a single backup copy of these Han files to the Han app folder in your OneDrive? It will use your Microsoft account’s available storage.")) return;
+  $("backupOneDrive").disabled = true;
+  setOneDriveStatus("Uploading your Han backup to OneDrive…");
+  try {
+    const result = await window.HanOneDrive.backup(HanStorage.makeBackup(items));
+    setOneDriveStatus("OneDrive backup saved (" + HanStorage.formatBytes(result.size) + "). Your browser copies are unchanged.");
+  } catch (error) {
+    setOneDriveStatus(error.message || "Could not back up to OneDrive.", true);
+  } finally { setOneDriveButtons(true); }
+}
+
+async function restoreFromOneDrive() {
+  if (!window.confirm("Restore Han files from your OneDrive backup? Newer browser copies with the same ID will be kept.")) return;
+  $("restoreOneDrive").disabled = true;
+  setOneDriveStatus("Reading your Han backup from OneDrive…");
+  try {
+    const backup = await window.HanOneDrive.restore();
+    const count = await HanStorage.restoreBackup(backup);
+    await refreshFiles();
+    setOneDriveStatus("Restored " + count + " file" + (count === 1 ? "" : "s") + " from OneDrive. Newer browser copies were kept.");
+  } catch (error) {
+    setOneDriveStatus(error.message || "Could not restore from OneDrive.", true);
+  } finally { setOneDriveButtons(true); }
+}
+
+async function disconnectOneDrive() {
+  $("disconnectOneDrive").disabled = true;
+  try {
+    await window.HanOneDrive.disconnect();
+    setOneDriveStatus("Disconnected. Han’s OneDrive app folder remains in your account until you delete it there.");
+  } catch (error) {
+    setOneDriveStatus(error.message || "Could not disconnect OneDrive.", true);
+  } finally { await refreshOneDriveStatus(); }
+}
+
 $("search").addEventListener("input", renderFiles);
 $("newFile").addEventListener("click", async () => {
   try {
@@ -225,8 +305,12 @@ $("backupFile").addEventListener("change", () => restoreBackupFile($("backupFile
 $("saveCloud").addEventListener("click", syncToHanCloud);
 $("restoreCloud").addEventListener("click", restoreFromHanCloud);
 $("clearCloud").addEventListener("click", clearHanCloud);
+$("connectOneDrive").addEventListener("click", connectOneDrive);
+$("backupOneDrive").addEventListener("click", backupToOneDrive);
+$("restoreOneDrive").addEventListener("click", restoreFromOneDrive);
+$("disconnectOneDrive").addEventListener("click", disconnectOneDrive);
 HanStorage.subscribe(() => refreshFiles().catch(() => {}));
 window.addEventListener("han-auth-state", () => refreshCloudUsage().catch(() => {}));
 
-refreshFiles().then(refreshCloudUsage).catch((error) => setStatus(error.message || "Could not load files.", true));
+refreshFiles().then(refreshCloudUsage).then(refreshOneDriveStatus).catch((error) => setStatus(error.message || "Could not load files.", true));
 

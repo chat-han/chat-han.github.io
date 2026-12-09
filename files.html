@@ -20,11 +20,14 @@
       <p><strong>This browser</strong> <span class="usage" id="usage">Checking available space…</span></p>
       <p><strong>Han Cloud</strong> <span class="usage" id="cloudUsage">Sign in to check your private cloud space.</span></p>
       <div class="storage-actions"><button class="button" id="saveCloud" type="button" disabled>Back up to Han Cloud</button><button class="button" id="restoreCloud" type="button" disabled>Restore from Han Cloud</button><button class="button" id="clearCloud" type="button" disabled>Remove Han Cloud copies</button></div>
-      <p class="storage-note">Files are saved on this browser by default. Download a backup to keep a copy you can move yourself. If you sign in, you can choose to save copies to your private Han Cloud space (50 MB per account, with a 10 MB per-file limit; overall space also depends on the site’s Supabase plan). A successful first cloud backup permanently raises a free Han account’s AI limit from 30 to 40 messages per rolling 24 hours. Backups are optional and stay on this device unless you choose an upload.</p>
+      <p><strong>OneDrive</strong> <span class="usage" id="oneDriveStatus">Checking connection…</span></p>
+      <div class="storage-actions"><button class="button" id="connectOneDrive" type="button" disabled>Connect OneDrive</button><button class="button" id="backupOneDrive" type="button" disabled>Back up to OneDrive</button><button class="button" id="restoreOneDrive" type="button" disabled>Restore from OneDrive</button><button class="button" id="disconnectOneDrive" type="button" hidden>Disconnect</button></div>
+      <p class="storage-note">Files are saved on this browser by default. Download a backup to keep a copy you can move yourself. Han Cloud is optional and private to your Han account (50 MB per account and 10 MB per file; overall space depends on the site’s Supabase plan). OneDrive is also optional and saves a backup in Han’s app-only OneDrive folder using your account’s storage. Backups stay on this device unless you choose an upload.</p>
     </section>
     <div class="status" id="status" role="status" aria-live="polite">Files stay on this device until you choose to back them up.</div>
   </main>
   <script type="module" src="./supabase-integration.js"></script>
+  <script src="./onedrive-config.js" defer></script><script src="./onedrive-storage.js" defer></script>
   <script src="./han-storage.js"></script><script src="./files.js" defer></script>
 </body>
 </html>
