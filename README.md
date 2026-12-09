@@ -36,7 +36,7 @@ Enable GitHub Pages for the `main` branch, root folder, after reviewing and merg
 - Signed-in users can explicitly back up documents to private Han Cloud. A database trigger enforces a 50 MiB per-account quota and a 10 MiB per-document limit. RLS restricts rows to their owner. If the cap is reached, local copies remain available; users can download a backup or remove older cloud copies.
 - Han Files keeps local copies in the current browser profile and offers a portable JSON backup. Cloud upload is optional and asks before sending files. A free account that completes its first successful Han Cloud backup receives a permanent increase from 30 to 40 messages per rolling 24 hours.
 - To enable Han Cloud and the backup reward, apply the existing `20261207100000_han_cloud_documents_and_drive_reward.sql` migration and then `20261208100000_han_cloud_backup_reward.sql` to the existing Supabase project, then redeploy the `han-ai` Edge Function. The follow-up migration removes the old Drive reward system while preserving an already-earned reward.
-- Han Write uses a document page layout with formatting, autosave, word count, print, and HTML download. It saves locally by default and can save an individual document to Han Cloud after confirmation.
+- Han Write uses a document page layout with formatting, autosave, word count, print, and HTML download. Dark mode is the default, with a saved light/dark switch. It saves locally by default and can save an individual document to Han Cloud after confirmation.
 
 ## Checks
 Run the regression checks with Node.js:
