@@ -51,3 +51,8 @@ node --test tests/*.test.js
 - Han Link supports unique usernames, exact-username friend search, accepted-friend direct messages, and private spaces joined by invite code. Messages are text-only and limited to 2,000 characters.
 - Users can block and report people. Han admins can review submitted reports in Han Link.
 - To enable messaging, apply `supabase/migrations/20261209100000_han_link_messaging.sql` to the existing Supabase project. Usernames and messages are private behind authenticated RPCs; email addresses are not exposed.
+
+## Han Store installs and updates
+- Add a Store app to your Han account to put its icon on your signed-in Han desktop. Apps open in a restricted Han window and are not downloaded as HTML files to the laptop.
+- App creators can submit an icon photo and updates. Han admins review new apps, icons, and each update before publication; the current version remains available while an update is pending.
+- After the original Store migration, apply `supabase/migrations/20261213100000_han_store_installs_icons_updates.sql` to enable account installs, private icon uploads, and admin-approved updates.
