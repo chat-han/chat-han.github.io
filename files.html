@@ -11,7 +11,7 @@
     @media(max-width:600px){header{flex-wrap:wrap}.brand{width:100%}.file-row{align-items:flex-start}.file-actions{flex-wrap:wrap;justify-content:flex-end}.file-actions button{padding:6px}}
   </style>
 </head>
-<body>
+<body><script src="./age-gate.js?v=20261213"></script>
   <header><strong class="brand">Han Files</strong><button class="button" id="newFile" type="button">New file</button><button class="button" id="uploadFile" type="button">Import text file</button><input id="filePicker" type="file" accept=".txt,.md,.json,.html,.css,.js,.py,.java,.cpp,.go,text/*"><button class="button primary" id="downloadBackup" type="button">Download backup</button></header>
   <main>
     <div class="toolbar"><input class="search" id="search" type="search" placeholder="Find a file…" aria-label="Find a file"><button class="button" id="restoreBackup" type="button">Restore backup</button><input id="backupFile" type="file" accept=".json,application/json"></div>

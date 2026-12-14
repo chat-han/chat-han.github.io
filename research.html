@@ -11,7 +11,7 @@
     @media(max-width:680px){header{flex-wrap:wrap}.brand{width:100%}main{grid-template-columns:1fr;grid-template-rows:minmax(170px,.8fr) minmax(220px,1.2fr);overflow:auto}.card{min-height:0}.notes{min-height:140px}}
   </style>
 </head>
-<body>
+<body><script src="./age-gate.js?v=20261213"></script>
   <header><strong class="brand">Han Research</strong><select id="projects" aria-label="Research projects"></select><button class="button" id="newProject" type="button">New project</button><button class="button" id="download" type="button">Download notes</button></header>
   <main>
     <section class="card"><h2>Research question</h2><input class="field" id="title" maxlength="160" placeholder="Project title" aria-label="Project title"><textarea class="field question" id="question" placeholder="What are you trying to find out?" aria-label="Research question"></textarea><h2>Sources</h2><form id="sourceForm" style="display:flex;gap:7px"><input class="field" id="sourceUrl" type="url" placeholder="https://…" aria-label="Source URL" required><button class="button" type="submit">Add</button></form><div class="sources" id="sources"></div></section>
