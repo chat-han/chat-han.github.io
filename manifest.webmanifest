@@ -1,0 +1,25 @@
+{
+  "name": "Han Desktop",
+  "short_name": "Han",
+  "description": "Han is in beta. Your apps, tools, and files in one workspace.",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111522",
+  "theme_color": "#151827",
+  "icons": [
+    {
+      "src": "./assets/han-pwa-icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/han-pwa-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

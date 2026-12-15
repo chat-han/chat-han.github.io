@@ -167,6 +167,7 @@ async function syncToHanCloud() {
   const localDocuments = await HanStorage.listDocuments();
   if (!localDocuments.length) return setStatus("There are no local Han files to back up.");
   if (!window.confirm("Save copies of all Han files in this browser to your private Han Cloud? It has a 50 MB per-account limit. Your browser copies stay here if the cloud fills up.")) return;
+  if (!navigator.onLine) { try { window.HanCloudSync.queue(cloudUserId, localDocuments.map((item) => item.id)); setStatus("Backup queued. It will upload after this device reconnects while you’re signed in."); } catch (error) { setStatus(error.message || "Could not queue this backup.", true); } return; }
   setStatus("Saving a copy to your private Han Cloud…");
   const rows = localDocuments.map((item) => ({ user_id: cloudUserId, document_id: item.id, document: item }));
   try {

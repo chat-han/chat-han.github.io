@@ -159,6 +159,7 @@ async function saveCurrentToCloud() {
   const local = await HanStorage.getDocument(currentId);
   if (!local) return setStatus("Save this document on your device before backing it up.", true);
   if (!window.confirm("Save a private copy of this document to your Han Cloud? Han Cloud has a 50 MB account limit and this copy will count toward it.")) return;
+  if (!navigator.onLine) { try { window.HanCloudSync.queue(data.session.user.id, [local.id]); setStatus("Backup queued. It will upload after this device reconnects while you’re signed in."); } catch (error) { setStatus(error.message || "Could not queue this backup.", true); } return; }
   setStatus("Saving a copy to Han Cloud…");
   const { error: uploadError } = await client.from("han_user_documents").upsert({ user_id: data.session.user.id, document_id: local.id, document: local }, { onConflict: "user_id,document_id" });
   if (uploadError) {

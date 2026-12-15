@@ -140,6 +140,7 @@ function formatText(text){
 function renderMessages(){
   const box=$("messages");
   box.innerHTML=state.messages.map(m=>'<article class="message '+m.role+'"><div class="bubble-avatar">'+(m.role==="user"?"Y":active().initial)+'</div><div class="bubble">'+formatText(m.content)+'</div></article>').join("");
+  box.querySelectorAll(".message.assistant").forEach((article)=>{const index=Array.from(box.querySelectorAll(".message")).indexOf(article);const message=state.messages[index];if(!message)return;const actions=document.createElement("div");actions.className="han-message-actions";const add=(label,kind)=>{const button=document.createElement("button");button.type="button";button.textContent=label;button.addEventListener("click",()=>parent.postMessage({type:"han-save-open-document",kind,title:"Han AI response",content:message.content},location.origin));actions.append(button)};add("Save to Han Write","write");add("Save to Han Files","file");const match=message.content.match(/```(javascript|js|html|css|python|py|java|cpp|go)?\s*\n([\s\S]*?)```/i);if(match){const button=document.createElement("button");button.type="button";button.textContent="Open code in Han Code";button.addEventListener("click",()=>parent.postMessage({type:"han-open-code-snippet",language:match[1]||"javascript",code:match[2]},location.origin));actions.append(button)}article.append(actions)});
   $("welcome").hidden=state.messages.length>0;
   $("chatScroll").scrollTop=$("chatScroll").scrollHeight;
 }
