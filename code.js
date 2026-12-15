@@ -156,5 +156,6 @@ document.getElementById("copy").addEventListener("click", async () => {
   }
 });
 
+window.addEventListener("message",(event)=>{if(event.source!==parent||event.origin!==location.origin||event.data?.type!=="han-code-load-snippet"||typeof event.data.code!=="string")return;const next=String(event.data.language||"javascript").toLowerCase();const selected=next==="js"?"javascript":next==="py"?"python":next;if(!Object.hasOwn(EXAMPLES,selected))return;if(sources[selected]&&sources[selected]!==EXAMPLES[selected]&&!window.confirm("Replace the saved "+selected.toUpperCase()+" draft with this Han AI snippet? Your current editor draft is saved in this browser."))return;language.value=selected;source.value=event.data.code.slice(0,200000);updateLanguage();setStatus("AI snippet loaded into "+selected.toUpperCase()+".");});
 updateLanguage();
 
